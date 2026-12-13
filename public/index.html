@@ -3132,34 +3132,18 @@ async function sendCampaign(isTest = false) {
  
   const language = selectedTemplate.language || "en";
  
-  const imageUrl = $("headerField")?.value.trim() || "";
+  const headerUrl = $("headerField")?.value.trim() || "";
  
-  const headerIsImage = (
+  const headerFormat = getTemplateHeaderFormat(selectedTemplate);
  
-    selectedTemplate.components || []
- 
-  ).some((component) =>
- 
-    String(component.type).toUpperCase() === "HEADER" &&
- 
-    String(component.format).toUpperCase() === "IMAGE"
- 
-  );
- 
-  if (headerIsImage && !imageUrl) {
- 
-    showToast("Header Image URL भरा.");
- 
+  if (headerFormat && !headerUrl) {
+    showToast("Header " + headerFormat + " URL भरा.");
     return;
- 
   }
  
-  if (headerIsImage && !/^https:\/\//i.test(imageUrl)) {
- 
-    showToast("Image URL HTTPS असणे आवश्यक आहे.");
- 
+  if (headerFormat && !/^https:\/\//i.test(headerUrl)) {
+    showToast("Header " + headerFormat + " URL HTTPS असणे आवश्यक आहे.");
     return;
- 
   }
  
   const targets = isTest
@@ -3208,11 +3192,9 @@ async function sendCampaign(isTest = false) {
  
       };
  
-      if (headerIsImage) {
- 
-        payload.imageUrl = imageUrl;
- 
-      }
+      if (headerFormat === "IMAGE") payload.imageUrl = headerUrl;
+      if (headerFormat === "VIDEO") payload.videoUrl = headerUrl;
+      if (headerFormat === "DOCUMENT") payload.documentUrl = headerUrl;
  
       try {
  
@@ -4274,6 +4256,14 @@ function getSelectedTemplate() {
  
 }
  
+function getTemplateHeaderFormat(template) {
+  const header = (template?.components || []).find((component) =>
+    String(component.type || "").toUpperCase() === "HEADER"
+  );
+  const format = String(header?.format || "").toUpperCase();
+  return ["IMAGE", "VIDEO", "DOCUMENT"].includes(format) ? format : "";
+}
+ 
 function populateCampaignTemplateOptions() {
  
   const select = $("campaignTemplate");
@@ -4308,13 +4298,7 @@ function populateCampaignTemplateOptions() {
  
     const language = template.language || "unknown";
  
-    const imageHeader = (template.components || []).some((component) =>
- 
-      String(component.type).toUpperCase() === "HEADER" &&
- 
-      String(component.format).toUpperCase() === "IMAGE"
- 
-    );
+    const headerFormat = getTemplateHeaderFormat(template);
  
     const bodyText = (template.components || []).find((component) =>
  
@@ -4328,7 +4312,7 @@ function populateCampaignTemplateOptions() {
  
     select.add(new Option(
  
-      `${name} (${language}) · ${count} variable${count === 1 ? "" : "s"}${imageHeader ? " · IMAGE" : ""}`,
+      `${name} (${language}) · ${count} variable${count === 1 ? "" : "s"}${headerFormat ? " · " + headerFormat : ""}`,
  
       String(index)
  
@@ -4390,37 +4374,25 @@ function renderTemplateVariables() {
  
   }
  
-  const imageHeader = (template.components || []).some((component) =>
+  const headerFormat = getTemplateHeaderFormat(template);
  
-    String(component.type).toUpperCase() === "HEADER" &&
- 
-    String(component.format).toUpperCase() === "IMAGE"
- 
-  );
- 
-  if (imageHeader) {
- 
+  if (headerFormat) {
     const label = document.createElement("label");
- 
     label.htmlFor = "headerField";
- 
-    label.textContent = "Header Image URL (HTTPS)";
- 
+    label.textContent = "Header " + headerFormat + " URL (HTTPS)";
     const input = document.createElement("input");
- 
     input.id = "headerField";
- 
     input.type = "url";
- 
-    input.placeholder = "https://example.com/image.jpg";
- 
+    input.placeholder = headerFormat === "VIDEO"
+      ? "https://example.com/video.mp4"
+      : headerFormat === "DOCUMENT"
+        ? "https://example.com/document.pdf"
+        : "https://example.com/image.jpg";
     container.appendChild(label);
- 
     container.appendChild(input);
- 
   }
  
-  if (!maxVariable && !imageHeader) container.textContent = "This template has no variables.";
+  if (!maxVariable && !headerFormat) container.textContent = "This template has no variables.";
  
 }
  
