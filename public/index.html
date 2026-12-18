@@ -783,6 +783,13 @@ td, th {
           <option value="3rd New Launch">3rd New Launch</option>
           <option value="4th New Launch">4th New Launch</option>
           <option value="5th New Launch">5th New Launch</option>
+          <option value="6th New Launch">6th New Launch</option>
+          <option value="7th New Launch">7th New Launch</option>
+          <option value="Godrej Properties 1">Godrej Properties 1</option>
+          <option value="Godrej Properties 2">Godrej Properties 2</option>
+          <option value="Godrej Properties 3">Godrej Properties 3</option>
+          <option value="Godrej Properties 4">Godrej Properties 4</option>
+          <option value="Godrej Properties 5">Godrej Properties 5</option>
         </select>
  
   </div>
@@ -1421,6 +1428,13 @@ td, th {
           <option value="3rd New Launch">3rd New Launch</option>
           <option value="4th New Launch">4th New Launch</option>
           <option value="5th New Launch">5th New Launch</option>
+          <option value="6th New Launch">6th New Launch</option>
+          <option value="7th New Launch">7th New Launch</option>
+          <option value="Godrej Properties 1">Godrej Properties 1</option>
+          <option value="Godrej Properties 2">Godrej Properties 2</option>
+          <option value="Godrej Properties 3">Godrej Properties 3</option>
+          <option value="Godrej Properties 4">Godrej Properties 4</option>
+          <option value="Godrej Properties 5">Godrej Properties 5</option>
         </select>
  
         <label for="projectWorkerUrl">Project Worker URL (Optional)</label>
@@ -1618,11 +1632,29 @@ function getProjectWorkerUrl(project) {
     "3rd New Launch": "https://ak-properties-new-launch-3.amolkolekar100000.workers.dev",
     // Configure dedicated Workers for these projects in API Settings.
     "4th New Launch": "",
-    "5th New Launch": ""
+    "5th New Launch": "",
+    "6th New Launch": "",
+    "7th New Launch": "",
+    "Godrej Properties 1": "",
+    "Godrej Properties 2": "",
+    "Godrej Properties 3": "",
+    "Godrej Properties 4": "",
+    "Godrej Properties 5": ""
  
   };
  
-  if ((project === "3rd New Launch" || project === "4th New Launch" || project === "5th New Launch") && !(saved || projectDefaults[project])) return "";
+  const dedicatedWorkerProjects = [
+    "3rd New Launch", "4th New Launch", "5th New Launch",
+    "6th New Launch",
+    "7th New Launch",
+    "Godrej Properties 1",
+    "Godrej Properties 2",
+    "Godrej Properties 3",
+    "Godrej Properties 4",
+    "Godrej Properties 5"
+  ];
+
+  if (dedicatedWorkerProjects.includes(project) && !(saved || projectDefaults[project])) return "";
  
   return (saved || projectDefaults[project] || getWorkerUrl()).replace(/\/+$/, "");
  
@@ -3936,7 +3968,7 @@ $("saveProjectButton")?.addEventListener("click", () => {
   const key = "ak_project_worker_" + project;
  
   if (!value) {
-    if (project === "4th New Launch" || project === "5th New Launch") {
+    if (["4th New Launch", "5th New Launch", "6th New Launch", "7th New Launch", "Godrej Properties 1", "Godrej Properties 2", "Godrej Properties 3", "Godrej Properties 4", "Godrej Properties 5"].includes(project)) {
       setStatus("projectStatus", project + " साठी स्वतंत्र Cloudflare Worker URL आवश्यक आहे. URL भरून Save करा; मुख्य Worker वापरला जाणार नाही.");
       showToast("या Project साठी स्वतंत्र Worker URL आवश्यक आहे.");
       return;
