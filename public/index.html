@@ -647,6 +647,9 @@ td, th {
 .incoming2-item { display:block; width:100%; text-align:left; padding:13px 14px; margin:0; border:0; border-bottom:1px solid #edf0f2; border-radius:0; background:#fff; color:#111b21; }
  
 .incoming2-item:hover { background:#f5f7f8; }
+.incoming2-item.has-unread { background:#e7f3ff !important; border-left:4px solid #1685e8; padding-left:10px; }
+.incoming2-item.has-unread .new-tag { background:#2563eb; }
+.chat-contact.has-unread { background:#e7f3ff !important; border-left:4px solid #1685e8; }
  
 .incoming2-item.selected { background:#dbeafe; box-shadow:inset 4px 0 #2563eb; }
  
@@ -1715,6 +1718,44 @@ let localContacts = [];
 let selectedChatNumber = "";
  
 let unreadChats = {};
+// Per-project unread state for WhatsApp-style incoming message highlighting.
+function unreadKey(project = currentProject) { return "ak_unread_incoming_" + project; }
+function readUnreadState(project = currentProject) {
+  try { return JSON.parse(localStorage.getItem(unreadKey(project)) || "{}"); } catch (_) { return {}; }
+}
+function saveUnreadState(state, project = currentProject) {
+  localStorage.setItem(unreadKey(project), JSON.stringify(state));
+}
+function incomingIdentity(m) {
+  return String(m.id || m.message_id || m.wamid || ((m.created_at || "") + "|" + (m.message || "")));
+}
+function updateUnreadCountBadge() {
+  const state = readUnreadState();
+  const count = Object.keys(state).filter(k => !k.endsWith("_seen")).reduce((n, k) => n + (Number(state[k]) || 0), 0);
+  if ($("unreadCount")) $("unreadCount").textContent = String(count);
+}
+function unreadForChat(chat) {
+  const incoming = chat.messages.filter(m => m.direction === "incoming");
+  if (!incoming.length) return 0;
+  const latest = incoming[incoming.length - 1];
+  const state = readUnreadState();
+  const seenKey = chat.phone + "_seen";
+  const latestId = incomingIdentity(latest);
+  const open = selectedChatNumber === chat.phone && document.querySelector(".view.active")?.id === "inbox";
+  if (open) { state[chat.phone] = 0; state[seenKey] = latestId; }
+  else if (state[seenKey] !== latestId) state[chat.phone] = Math.max(1, Number(state[chat.phone]) || 0);
+  saveUnreadState(state);
+  return Number(state[chat.phone]) || 0;
+}
+function markIncomingChatRead(phone, rows) {
+  const incoming = rows.filter(m => String(m.wa_id) === String(phone) && m.direction === "incoming")
+    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+  const state = readUnreadState();
+  state[phone] = 0;
+  if (incoming.length) state[phone + "_seen"] = incomingIdentity(incoming[incoming.length - 1]);
+  saveUnreadState(state);
+  updateUnreadCountBadge();
+}
  
 function showToast(message) {
  
@@ -3120,34 +3161,18 @@ async function loadChats() {
     const chats = groupChats(rows);
  
     $("chatList").innerHTML = chats.map((chat) => {
- 
       const last = chat.messages[0];
- 
+      const unread = unreadForChat(chat);
       return `
- 
-        <div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""}"
- 
+        <div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""} ${unread ? "has-unread" : ""}"
           data-phone="${escapeHTML(chat.phone)}">
- 
-          <b>${escapeHTML(chat.name)}</b>
- 
-          <span class="preview-text">
- 
-            ${escapeHTML(last?.message || "")}
- 
-          </span>
- 
-          <span class="small">
- 
-            ${escapeHTML(chat.phone)}
- 
-          </span>
- 
+          <b>${escapeHTML(chat.name)} ${unread ? `<span class="unread-badge">${unread} NEW</span>` : ""}</b>
+          <span class="preview-text">${escapeHTML(last?.message || "")}</span>
+          <span class="small">${escapeHTML(chat.phone)}</span>
         </div>
- 
       `;
- 
     }).join("") || "No conversations found.";
+    updateUnreadCountBadge();
  
     document.querySelectorAll(".chat-contact[data-phone]").forEach((item) => {
  
@@ -3155,6 +3180,7 @@ async function loadChats() {
  
         selectedChatNumber = item.dataset.phone;
  
+        markIncomingChatRead(selectedChatNumber, rows);
         renderChatHistory(rows, selectedChatNumber);
  
         $("chatLayout").classList.add("chat-open");
@@ -3344,16 +3370,17 @@ async function loadIncoming2() {
     $("incoming2List").innerHTML = grouped.map((chat) => {
  
       const last = chat.messages[0];
+      const unread = unreadForChat(chat);
  
       return `
  
-        <button type="button" class="incoming2-item"
+        <button type="button" class="incoming2-item" ${unread ? "has-unread" : ""}
  
           data-phone="${escapeHTML(chat.phone)}">
  
           <b>${escapeHTML(chat.name)}</b>
  
-          <span class="new-tag">INCOMING</span>
+          <span class="new-tag">${unread ? `${unread} NEW` : "INCOMING"}</span>
  
           <span class="preview-text">
  
@@ -3382,6 +3409,10 @@ async function loadIncoming2() {
         );
  
         const history = full.data || full.messages || [];
+        markIncomingChatRead(phone, history);
+        item.classList.remove("has-unread");
+        const newTag = item.querySelector(".new-tag");
+        if (newTag) newTag.textContent = "INCOMING";
  
         $("incoming2Title").textContent = phone;
  
