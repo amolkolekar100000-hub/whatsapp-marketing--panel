@@ -1046,7 +1046,7 @@ td, th {
  
             <button type="button" id="loadOlderChatButton" hidden>
  
-              Load Older Messages (Next 1000)
+              Load Remaining Messages (Next 1000)
  
             </button>
  
@@ -3534,22 +3534,91 @@ function renderIncomingHistory() {
   $("incomingHistoryCount").textContent = `${pairs.length} incoming replies shown · ${incomingHistoryRows.length} messages loaded`;
 }
  
-async function loadIncomingHistory() {
+let incomingHistoryLoading = false;
+let incomingHistoryFullyLoaded = false;
+const INCOMING_HISTORY_PAGE_SIZE = 1000;
+ 
+async function loadAllIncomingHistory(reset = true) {
+  if (incomingHistoryLoading) return;
+  incomingHistoryLoading = true;
+  const loadButton = $("incomingHistoryLoadOlder");
+  if (loadButton) loadButton.disabled = true;
+ 
   try {
-    setStatus("incomingHistoryStatus", "Loading sent messages and customer replies...");
-    const data = await apiRequest("/messages?limit=1000");
-    incomingHistoryRows = data.data || data.messages || [];
+    if (reset) {
+      incomingHistoryRows = [];
+      incomingHistoryFullyLoaded = false;
+      renderIncomingHistory();
+    }
+    let offset = incomingHistoryRows.length;
+    let page = 0;
+    let keepLoading = true;
+ 
+    while (keepLoading) {
+      const data = await apiRequest(`/messages?limit=${INCOMING_HISTORY_PAGE_SIZE}&offset=${offset}`);
+      const batch = data.data || data.messages || [];
+      if (!batch.length) {
+        keepLoading = false;
+        incomingHistoryFullyLoaded = true;
+        break;
+      }
+ 
+      // Keep each database record once; the Worker returns newest-first pages.
+      const knownIds = new Set(incomingHistoryRows.map(m => m.message_id).filter(Boolean));
+      const fresh = batch.filter(m => !m.message_id || !knownIds.has(m.message_id));
+      incomingHistoryRows.push(...fresh);
+      offset += batch.length;
+      page += 1;
+ 
+      renderIncomingHistory();
+      setStatus(
+        "incomingHistoryStatus",
+        `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages (${page} batch${page === 1 ? "" : "es"} of up to 1,000). Loading next batch automatically...`
+      );
+ 
+      if (batch.length < INCOMING_HISTORY_PAGE_SIZE) {
+        keepLoading = false;
+        incomingHistoryFullyLoaded = true;
+      } else {
+        // Briefly yield to keep the page responsive between 1,000-record batches.
+        await new Promise(resolve => setTimeout(resolve, 80));
+      }
+    }
+ 
     renderIncomingHistory();
-    setStatus("incomingHistoryStatus", "Sent messages are matched to the latest earlier message for the same mobile number. Dates and times use your device's local time.");
+    setStatus(
+      "incomingHistoryStatus",
+      incomingHistoryFullyLoaded
+        ? `All available messages loaded: ${incomingHistoryRows.length.toLocaleString("en-IN")}. Sent messages are matched to the latest earlier message for the same mobile number.`
+        : `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages.`
+    );
   } catch (error) {
-    setStatus("incomingHistoryStatus", error.message);
+    setStatus(
+      "incomingHistoryStatus",
+      `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages so far. More could not be loaded: ${error.message}`
+    );
+  } finally {
+    incomingHistoryLoading = false;
+    if (loadButton) {
+      loadButton.disabled = incomingHistoryFullyLoaded;
+      loadButton.textContent = incomingHistoryFullyLoaded ? "All Messages Loaded" : "Load Remaining Messages";
+    }
   }
 }
  
-$("incomingHistoryRefresh")?.addEventListener("click", loadIncomingHistory);
+async function loadIncomingHistory() {
+  await loadAllIncomingHistory(true);
+}
+ 
+$("incomingHistoryRefresh")?.addEventListener("click", () => loadAllIncomingHistory(true));
 $("incomingHistorySearch")?.addEventListener("input", renderIncomingHistory);
-$("incomingHistoryLoadOlder")?.addEventListener("click", () => {
-  setStatus("incomingHistoryStatus", "The current Worker endpoint returns up to 1,000 messages. To load older records, its /messages API must support offset/cursor pagination.");
+$("incomingHistoryLoadOlder")?.addEventListener("click", () => loadAllIncomingHistory(false));
+ 
+// Clicking the Live Message Chart opens the full message history and loads it
+// in consecutive 1,000-message pages until the Worker reports the final page.
+$("liveMessageChart")?.addEventListener("click", () => {
+  showPage("incominghistory");
+  loadAllIncomingHistory(true);
 });
  
 /* =====================================
