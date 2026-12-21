@@ -938,7 +938,13 @@ td, th {
  
         <div id="variableFields"></div>
  
- 
+        <div id="headerMediaFields" class="panel" style="display:none;border:2px solid #0b8060;margin-top:12px">
+          <h3 id="headerMediaHeading">Template Header Media</h3>
+          <div class="notice" id="headerMediaNotice">Upload the media required by the selected approved template.</div>
+          <label id="headerMediaLabel" for="headerMediaFile">Header Media</label>
+          <input id="headerMediaFile" type="file" accept="image/jpeg,image/png" />
+          <div id="headerMediaPreview" class="small"></div>
+        </div>
  
         <div id="carouselFields" class="panel" style="display:none;border:2px solid #0b8060;margin-top:12px">
  
@@ -2521,122 +2527,92 @@ function getSelectedTemplate() {
  
  
 function updateCampaignTemplateFields() {
- 
   const template = getSelectedTemplate();
- 
- 
- 
   const carouselFields = $("carouselFields");
- 
   const variableFields = $("variableFields");
+  const headerMediaFields = $("headerMediaFields");
  
- 
- 
-  if (!template) {
- 
-    if (carouselFields) carouselFields.style.display = "none";
- 
-    if (variableFields) variableFields.innerHTML = "";
- 
-    return;
- 
+  if (headerMediaFields) {
+    headerMediaFields.style.display = "none";
+    $("headerMediaFile").value = "";
+    $("headerMediaPreview").textContent = "";
   }
- 
- 
+  if (!template) {
+    if (carouselFields) carouselFields.style.display = "none";
+    if (variableFields) variableFields.innerHTML = "";
+    return;
+  }
  
   const carousel = isCarouselTemplate(template);
- 
- 
- 
-  if (carouselFields) {
- 
-    carouselFields.style.display = carousel ? "block" : "none";
- 
-  }
- 
- 
- 
+  if (carouselFields) carouselFields.style.display = carousel ? "block" : "none";
   if (carousel) {
- 
     const carouselComponent = (template.components || []).find(
- 
       (component) => String(component.type || "").toUpperCase() === "CAROUSEL"
- 
     );
- 
     const cardCount = Array.isArray(carouselComponent?.cards) ? carouselComponent.cards.length : 0;
- 
     renderCarouselSendInputs(cardCount);
- 
     if (variableFields) {
- 
-      variableFields.innerHTML =
- 
-        `<div class="status">Carousel template selected. ${cardCount} card images are required.</div>`;
- 
+      variableFields.innerHTML = `<div class="status">Carousel template selected. ${cardCount} card images are required.</div>`;
     }
- 
     return;
- 
   }
  
- 
+  const header = (template.components || []).find(
+    (component) => String(component.type || "").toUpperCase() === "HEADER"
+  );
+  const headerFormat = String(header?.format || "").toUpperCase();
+  if (headerMediaFields && ["IMAGE", "VIDEO"].includes(headerFormat)) {
+    headerMediaFields.style.display = "block";
+    $("headerMediaHeading").textContent = `${headerFormat} Header Upload`;
+    $("headerMediaLabel").textContent = headerFormat === "IMAGE"
+      ? "Select Header Image (JPG/PNG)" : "Select Header Video (MP4)";
+    $("headerMediaFile").accept = headerFormat === "IMAGE"
+      ? "image/jpeg,image/png" : "video/mp4";
+    $("headerMediaNotice").textContent = headerFormat === "IMAGE"
+      ? "Upload a JPG or PNG image for this template's IMAGE header."
+      : "Upload an MP4 video for this template's VIDEO header.";
+  }
  
   const body = (template.components || []).find(
- 
-    (component) =>
- 
-      String(component.type || "").toUpperCase() === "BODY"
- 
+    (component) => String(component.type || "").toUpperCase() === "BODY"
   );
- 
- 
- 
-  const text = body?.text || "";
- 
-  const matches = [...text.matchAll(/\{\{\s*(\d+)\s*\}\}/g)];
- 
- 
- 
-  const count = matches.reduce(
- 
-    (max, match) => Math.max(max, Number(match[1])),
- 
-    0
- 
-  );
- 
- 
- 
-  if (!variableFields) return;
- 
- 
- 
-  variableFields.innerHTML = Array.from({ length: count }, (_, index) => `
- 
-    <label for="variable${index + 1}">
- 
-      Variable {{${index + 1}}}
- 
-    </label>
- 
-    <input
- 
-      id="variable${index + 1}"
- 
-      class="template-variable"
- 
-      type="text"
- 
-      placeholder="Enter value for {{${index + 1}}}"
- 
-    >
- 
-  `).join("");
- 
+  const matches = [...(body?.text || "").matchAll(/\{\{\s*(\d+)\s*\}\}/g)];
+  const count = matches.reduce((max, match) => Math.max(max, Number(match[1])), 0);
+  if (variableFields) {
+    variableFields.innerHTML = Array.from({ length: count }, (_, index) => `
+      <label for="variable${index + 1}">Variable {{${index + 1}}}</label>
+      <input id="variable${index + 1}" class="template-variable" type="text"
+        placeholder="Enter value for {{${index + 1}}}">
+    `).join("");
+  }
 }
  
- 
+$("headerMediaFile")?.addEventListener("change", () => {
+  const file = $("headerMediaFile").files?.[0];
+  const template = getSelectedTemplate();
+  const header = (template?.components || []).find(
+    (component) => String(component.type || "").toUpperCase() === "HEADER"
+  );
+  const format = String(header?.format || "").toUpperCase();
+  const preview = $("headerMediaPreview");
+  if (!file || !preview) { if (preview) preview.textContent = ""; return; }
+  const isImage = format === "IMAGE";
+  const validType = isImage
+    ? ["image/jpeg", "image/png"].includes(file.type)
+    : file.type === "video/mp4";
+  const maxBytes = isImage ? 15 * 1024 * 1024 : 16 * 1024 * 1024;
+  if (!validType) {
+    $("headerMediaFile").value = "";
+    preview.textContent = isImage ? "Please select JPG or PNG." : "Please select an MP4 video.";
+    return;
+  }
+  if (file.size > maxBytes) {
+    $("headerMediaFile").value = "";
+    preview.textContent = `File is too large. Maximum size: ${isImage ? "15 MB" : "16 MB"}.`;
+    return;
+  }
+  preview.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+});
  
 $("campaignTemplate")?.addEventListener(
  
@@ -2868,6 +2844,16 @@ async function sendCarouselMessage(to) {
  
  
  
+async function uploadHeaderMedia(file, phoneNumberId, format) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("phoneNumberId", phoneNumberId);
+  form.append("mediaType", format.toLowerCase());
+  const data = await apiRequest("/carousel/media-upload", { method: "POST", body: form });
+  if (!data.mediaId) throw new Error("Meta did not return a media ID.");
+  return data.mediaId;
+}
+ 
 async function sendNormalTemplate(to) {
  
   const template = getSelectedTemplate();
@@ -2946,59 +2932,29 @@ async function sendNormalTemplate(to) {
  
  
  
-  const headerImageUrl = header &&
- 
-    String(header.format || "").toUpperCase() === "IMAGE"
- 
-      ? (prompt("Enter public HTTPS image URL for IMAGE header:") || "").trim()
- 
-      : "";
- 
- 
- 
-  if (
- 
-    header &&
- 
-    String(header.format || "").toUpperCase() === "IMAGE" &&
- 
-    !headerImageUrl
- 
-  ) {
- 
-    throw new Error("IMAGE header URL is required.");
- 
+  let headerImageId = "";
+  let headerVideoId = "";
+  if (header && ["IMAGE", "VIDEO"].includes(String(header.format || "").toUpperCase())) {
+    const format = String(header.format).toUpperCase();
+    const file = $("headerMediaFile")?.files?.[0];
+    if (!file) throw new Error(`${format} header media is required.`);
+    setStatus("campaignStatus", `Uploading ${format} header media...`);
+    const mediaId = await uploadHeaderMedia(file, phoneNumberId, format);
+    if (format === "IMAGE") headerImageId = mediaId;
+    else headerVideoId = mediaId;
   }
  
- 
- 
   return await apiRequest("/send-template", {
- 
     method: "POST",
- 
     headers: { "Content-Type": "application/json" },
- 
     body: JSON.stringify({
- 
-      to,
- 
-      phoneNumberId,
- 
-      templateName: template.name,
- 
-      language: template.language,
- 
-      variables,
- 
-      headerImageUrl
- 
+      to, phoneNumberId, templateName: template.name,
+      language: template.language, variables, headerImageId, headerVideoId
     })
- 
   });
+}
  
-} 
- 
- /* =====================================
+/* =====================================
  
    CAMPAIGN SEND
  
