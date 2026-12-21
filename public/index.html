@@ -2098,26 +2098,35 @@ async function loadPhoneNumbers() {
  
 }
  
-async function loadTemplates() {
- 
+let templateLoadRequestId = 0;
+
+async function loadTemplates(phoneNumberId = $("sendNumber")?.value || "") {
+  const requestId = ++templateLoadRequestId;
   try {
- 
-    const data = await apiRequest("/templates");
- 
+    const query = phoneNumberId
+      ? "?phoneNumberId=" + encodeURIComponent(phoneNumberId)
+      : "";
+    setStatus(
+      "templateStatus",
+      phoneNumberId ? "Loading templates for selected WhatsApp number..." : "Loading templates..."
+    );
+    const data = await apiRequest("/templates" + query);
+    // Ignore an older response if the user has already selected another number.
+    if (requestId !== templateLoadRequestId) return;
     templates = data.data || data.templates || [];
- 
     renderTemplateTable();
- 
     renderCampaignTemplateSelect();
- 
-    setStatus("templateStatus", `${templates.length} templates loaded.`);
- 
+    const filterLabel = phoneNumberId ? " for selected number" : "";
+    setStatus("templateStatus", `${templates.length} templates loaded${filterLabel}.`);
+    updateCampaignTemplateFields();
   } catch (error) {
- 
+    if (requestId !== templateLoadRequestId) return;
+    templates = [];
+    renderTemplateTable();
+    renderCampaignTemplateSelect();
+    updateCampaignTemplateFields();
     setStatus("templateStatus", error.message);
- 
   }
- 
 }
  
 function renderTemplateTable() {
@@ -2276,25 +2285,22 @@ $("campaignTemplate")?.addEventListener(
   updateCampaignTemplateFields
  
 );
+
+// Reload approved templates whenever the WhatsApp Business number changes.
+$("sendNumber")?.addEventListener("change", async () => {
+  const selectedPhoneNumberId = $("sendNumber")?.value || "";
+  $("campaignTemplate").value = "";
+  await loadTemplates(selectedPhoneNumberId);
+});
  
 async function loadCampaignData() {
- 
   try {
- 
-    await Promise.all([
- 
-      loadPhoneNumbers(),
- 
-      loadTemplates()
- 
-    ]);
- 
+    // Load numbers first so the selected phoneNumberId is available for template filtering.
+    await loadPhoneNumbers();
+    await loadTemplates($("sendNumber")?.value || "");
   } catch (error) {
- 
     setStatus("campaignStatus", error.message);
- 
   }
- 
 }
  
 /* =====================================
@@ -3937,16 +3943,11 @@ async function initializeDashboard() {
  
     await checkConnection();
  
+    await loadPhoneNumbers();
     await Promise.all([
- 
-      loadPhoneNumbers(),
- 
-      loadTemplates(),
- 
+      loadTemplates($("sendNumber")?.value || ""),
       refreshDashboard(),
- 
       loadMessages()
- 
     ]);
  
   } catch (error) {
