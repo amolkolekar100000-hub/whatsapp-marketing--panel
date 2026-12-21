@@ -1,16 +1,30 @@
 <!DOCTYPE html>
  
+ 
+ 
 <html lang="en">
+ 
+ 
  
 <head>
  
+ 
+ 
 <meta charset="UTF-8">
+ 
+ 
  
 <meta name="viewport" content="width=device-width, initial-scale=1">
  
+ 
+ 
 <title>A K Properties | WhatsApp Marketing Dashboard</title>
  
+ 
+ 
 <style>
+ 
+ 
  
 :root {
  
@@ -878,11 +892,15 @@ td, th {
  
        </section>
  
+ 
+ 
     <!-- CAMPAIGNS -->
  
     <section class="view" id="campaigns">
  
       <h2>Send WhatsApp Message</h2>
+ 
+ 
  
       <div class="notice">
  
@@ -894,6 +912,8 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <label for="sendNumber">WhatsApp Business Number</label>
@@ -904,6 +924,8 @@ td, th {
  
         </select>
  
+ 
+ 
         <label for="campaignTemplate">Approved Template</label>
  
         <select id="campaignTemplate">
@@ -912,14 +934,16 @@ td, th {
  
         </select>
  
+ 
+ 
         <div id="variableFields"></div>
  
-        <div id="templateHeaderMediaFields" class="panel" style="display:none;border:2px solid #0b8060;margin-top:12px">
-          <h3 id="templateHeaderMediaHeading">Template Header Media</h3>
-          <div id="templateHeaderMediaHint" class="small"></div>
-          <label id="templateHeaderMediaLabel" for="templateHeaderMediaFile">Upload Header Media</label>
-          <input id="templateHeaderMediaFile" type="file" accept="image/jpeg,image/png" />
-          <div id="templateHeaderMediaPreview" style="margin-top:10px"></div>
+        <div id="headerMediaFields" class="panel" style="display:none;border:2px solid #0b8060;margin-top:12px">
+          <h3 id="headerMediaHeading">Template Header Media</h3>
+          <div class="notice" id="headerMediaNotice">Upload the media required by the selected approved template.</div>
+          <label id="headerMediaLabel" for="headerMediaFile">Header Media</label>
+          <input id="headerMediaFile" type="file" accept="image/jpeg,image/png" />
+          <div id="headerMediaPreview" class="small"></div>
         </div>
  
         <div id="carouselFields" class="panel" style="display:none;border:2px solid #0b8060;margin-top:12px">
@@ -938,11 +962,15 @@ td, th {
  
         </div>
  
+ 
+ 
         <label for="recipients">Recipient Numbers</label>
  
         <textarea id="recipients"
  
           placeholder="Enter country-code numbers, one per line"></textarea>
+ 
+ 
  
         <label>
  
@@ -952,15 +980,21 @@ td, th {
  
         </label>
  
+ 
+ 
         <div class="small">
  
           First test with one recipient before sending a campaign.
  
         </div>
  
+ 
+ 
         <button type="button" id="sendTestButton">Send Test</button>
  
         <button type="button" id="startCampaignButton">Start Campaign</button>
+ 
+ 
  
         <div class="status" id="campaignStatus">Ready.</div>
  
@@ -970,11 +1004,15 @@ td, th {
  
     </section>
  
+ 
+ 
     <!-- LIVE CHAT -->
  
     <section class="view" id="inbox">
  
       <h2>Live Chat / Inbox</h2>
+ 
+ 
  
       <div class="project-scope" id="liveChatProjectScope">
  
@@ -984,11 +1022,15 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="status" id="chatStatus">
  
         Loading conversations...
  
       </div>
+ 
+ 
  
       <div class="chat-layout" id="chatLayout">
  
@@ -998,6 +1040,8 @@ td, th {
  
             placeholder="Search name or number...">
  
+ 
+ 
           <div id="chatList">
  
             <div class="chat-contact">Loading chats...</div>
@@ -1005,6 +1049,8 @@ td, th {
           </div>
  
         </div>
+ 
+ 
  
         <div class="chat-main">
  
@@ -1014,7 +1060,11 @@ td, th {
  
               class="chat-back" aria-label="Back to client list">← Back</button>
  
+ 
+ 
             <div class="avatar">👤</div>
+ 
+ 
  
             <div class="chat-title" id="chatTitle">
  
@@ -1023,6 +1073,8 @@ td, th {
             </div>
  
           </div>
+ 
+ 
  
           <div class="chat-history" id="chatHistory">
  
@@ -1034,15 +1086,21 @@ td, th {
  
           </div>
  
+ 
+ 
           <div class="message-paging-controls"
  
             style="display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 10px;flex-wrap:wrap;">
+ 
+ 
  
             <span class="small" id="chatPagingInfo">
  
               Showing latest messages
  
             </span>
+ 
+ 
  
             <button type="button" id="loadOlderChatButton" hidden>
  
@@ -1052,6 +1110,8 @@ td, th {
  
           </div>
  
+ 
+ 
           <div class="chat-reply">
  
             <label for="replyFile">Attach Image / PDF</label>
@@ -1060,13 +1120,19 @@ td, th {
  
               accept="image/jpeg,image/png,image/webp,application/pdf">
  
+ 
+ 
             <label for="replyText">Reply Message</label>
  
             <textarea id="replyText"
  
               placeholder="Type your reply..."></textarea>
  
+ 
+ 
             <button type="button" id="replyButton">Send Reply</button>
+ 
+ 
  
             <div class="small">
  
@@ -1086,11 +1152,15 @@ td, th {
  
     </section>
  
+ 
+ 
     <!-- LIVE CHAT 2 -->
  
     <section class="view" id="incoming2">
  
       <h2>Live Chat 2 (Incoming Messages)</h2>
+ 
+ 
  
       <div class="project-scope" id="incoming2ProjectScope">
  
@@ -1100,11 +1170,15 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="status" id="incoming2Status">
  
         All available incoming messages for the selected project load automatically. Older pages are fetched in the background; 3-second refresh resumes after the initial full load.
  
       </div>
+ 
+ 
  
       <div class="incoming2-layout" id="incoming2Layout">
  
@@ -1113,6 +1187,8 @@ td, th {
           <input class="incoming2-search" id="incoming2Search"
  
             type="search" placeholder="Search client number or message...">
+ 
+ 
  
           <div id="incoming2List">
  
@@ -1126,6 +1202,8 @@ td, th {
  
         </div>
  
+ 
+ 
         <div class="incoming2-main">
  
           <div class="chat-header">
@@ -1136,13 +1214,19 @@ td, th {
  
             </button>
  
+ 
+ 
             <div class="avatar">👤</div>
+ 
+ 
  
             <div class="chat-title" id="incoming2Title">
  
               Select an incoming message
  
             </div>
+ 
+ 
  
             <button type="button" id="incoming2OpenLiveChat"
  
@@ -1154,11 +1238,15 @@ td, th {
  
           </div>
  
+ 
+ 
           <div class="incoming2-detail" id="incoming2Detail">
  
             Select a client to see their incoming message and previous conversation.
  
           </div>
+ 
+ 
  
           <div class="incoming2-history" id="incoming2History">
  
@@ -1176,17 +1264,23 @@ td, th {
  
     </section>
  
+ 
+ 
     <!-- INCOMING HISTORY -->
  
     <section class="view" id="incominghistory">
  
       <h2>Incoming History</h2>
  
+ 
+ 
       <div class="status" id="incomingHistoryStatus">
  
         Loading incoming replies and matching sent messages...
  
       </div>
+ 
+ 
  
       <div class="incoming-history-toolbar">
  
@@ -1196,11 +1290,15 @@ td, th {
  
           aria-label="Search incoming history">
  
+ 
+ 
         <button type="button" id="incomingHistoryRefresh">
  
           Refresh
  
         </button>
+ 
+ 
  
         <button type="button" id="incomingHistoryLoadOlder">
  
@@ -1209,6 +1307,8 @@ td, th {
         </button>
  
       </div>
+ 
+ 
  
       <div id="incomingHistoryTableArea" class="incoming-history-wrap">
  
@@ -1220,6 +1320,8 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="incoming-history-footer">
  
         <span id="incomingHistoryCount">0 incoming replies shown</span>
@@ -1228,15 +1330,21 @@ td, th {
  
     </section>
  
+ 
+ 
     <!-- CONTACTS -->
  
     <section class="view" id="leads">
  
       <h2>Contacts / Leads</h2>
  
+ 
+ 
       <div class="panel">
  
         <h3>Add New Contact</h3>
+ 
+ 
  
         <label for="leadName">Contact Name</label>
  
@@ -1244,11 +1352,15 @@ td, th {
  
           placeholder="Enter customer name">
  
+ 
+ 
         <label for="leadPhone">WhatsApp Number</label>
  
         <input id="leadPhone" type="tel"
  
           placeholder="Example: 919876543210">
+ 
+ 
  
         <label for="leadTag">Project / Tag</label>
  
@@ -1256,17 +1368,23 @@ td, th {
  
           placeholder="Example: Godrej Properties">
  
+ 
+ 
         <button type="button" id="saveContactButton">
  
           Save Contact
  
         </button>
  
+ 
+ 
         <button type="button" id="exportContactsButton">
  
           Export Contacts CSV
  
         </button>
+ 
+ 
  
         <div class="status" id="contactStatus">
  
@@ -1278,6 +1396,8 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <label for="leadSearch">Search Contacts</label>
@@ -1286,17 +1406,23 @@ td, th {
  
           placeholder="Search name, number or project...">
  
+ 
+ 
         <div id="leadList">No contacts loaded.</div>
  
       </div>
  
     </section>
  
+ 
+ 
     <!-- REPORTS AND MESSAGE HISTORY -->
  
     <section class="view" id="reports">
  
       <h2>Reports / Message History</h2>
+ 
+ 
  
       <div class="cards">
  
@@ -1308,6 +1434,8 @@ td, th {
  
         </div>
  
+ 
+ 
         <div class="card">
  
           <div>Delivered</div>
@@ -1316,6 +1444,8 @@ td, th {
  
         </div>
  
+ 
+ 
         <div class="card">
  
           <div>Read</div>
@@ -1323,6 +1453,8 @@ td, th {
           <h2 id="reportRead">0</h2>
  
         </div>
+ 
+ 
  
         <div class="card">
  
@@ -1334,11 +1466,17 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <h3>Daily Reports</h3>
  
+ 
+ 
         <div id="dailyReportList">Loading reports...</div>
+ 
+ 
  
         <button type="button" id="refreshReportsButton">
  
@@ -1348,9 +1486,13 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <h3>Message History</h3>
+ 
+ 
  
         <label for="historySearch">Search Message History</label>
  
@@ -1358,11 +1500,15 @@ td, th {
  
           placeholder="Search phone number, message or status...">
  
+ 
+ 
         <button type="button" id="refreshHistoryButton">
  
           Refresh History
  
         </button>
+ 
+ 
  
         <div class="table-wrap">
  
@@ -1386,6 +1532,8 @@ td, th {
  
             </thead>
  
+ 
+ 
             <tbody id="historyTable">
  
               <tr>
@@ -1400,15 +1548,21 @@ td, th {
  
         </div>
  
+ 
+ 
         <div class="message-paging-controls"
  
           style="display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px 0;flex-wrap:wrap;">
+ 
+ 
  
           <span class="small" id="historyPagingInfo">
  
             Showing loaded messages
  
           </span>
+ 
+ 
  
           <button type="button" id="loadOlderHistoryButton" hidden>
  
@@ -1422,11 +1576,15 @@ td, th {
  
     </section>
  
+ 
+ 
     <!-- WHATSAPP TEMPLATES -->
  
     <section class="view" id="templates">
  
       <h2>WhatsApp Templates</h2>
+ 
+ 
  
       <div class="notice">
  
@@ -1437,6 +1595,8 @@ td, th {
         Manager मध्ये आवश्यक प्रक्रिया पूर्ण करा.
  
       </div>
+ 
+ 
  
       <div class="panel" style="border:2px solid #0b8060">
  
@@ -1478,6 +1638,8 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <button type="button" id="refreshTemplatesButton">
@@ -1486,11 +1648,15 @@ td, th {
  
         </button>
  
+ 
+ 
         <div class="status" id="templateStatus">
  
           Loading templates...
  
         </div>
+ 
+ 
  
         <div class="table-wrap">
  
@@ -1512,6 +1678,8 @@ td, th {
  
             </thead>
  
+ 
+ 
             <tbody id="templateTable">
  
               <tr>
@@ -1530,11 +1698,15 @@ td, th {
  
     </section>
  
+ 
+ 
     <!-- API SETTINGS -->
  
     <section class="view" id="settings">
  
       <h2>API Settings</h2>
+ 
+ 
  
       <div class="notice">
  
@@ -1546,9 +1718,13 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <h3>Worker Connection</h3>
+ 
+ 
  
         <label for="workerUrl">Cloudflare Worker URL</label>
  
@@ -1556,17 +1732,23 @@ td, th {
  
           placeholder="https://your-worker.workers.dev">
  
+ 
+ 
         <button type="button" id="saveWorkerButton">
  
           Save Worker URL
  
         </button>
  
+ 
+ 
         <button type="button" id="testWorkerButton">
  
           Test Connection
  
         </button>
+ 
+ 
  
         <div class="status" id="workerStatus">
  
@@ -1576,9 +1758,13 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <h3>Project Settings</h3>
+ 
+ 
  
         <label for="projectSettingsSelect">Select Project</label>
  
@@ -1610,17 +1796,23 @@ td, th {
  
         </select>
  
+ 
+ 
         <label for="projectWorkerUrl">Project Worker URL (Optional)</label> 
  
          <input id="projectWorkerUrl" type="url"
  
           placeholder="Use the main Worker URL if left blank">
  
+ 
+ 
         <button type="button" id="saveProjectButton">
  
           Save Project Settings
  
         </button>
+ 
+ 
  
         <div class="status" id="projectStatus">
  
@@ -1630,15 +1822,21 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <h3>API Information</h3>
+ 
+ 
  
         <div id="apiInfo" class="status">
  
           API information will appear here.
  
         </div>
+ 
+ 
  
         <button type="button" id="refreshApiInfoButton">
  
@@ -1648,9 +1846,13 @@ td, th {
  
       </div>
  
+ 
+ 
       <div class="panel">
  
         <h3>Dashboard Maintenance</h3>
+ 
+ 
  
         <button type="button" id="reloadAppButton">
  
@@ -1658,11 +1860,15 @@ td, th {
  
         </button>
  
+ 
+ 
         <button type="button" id="clearLocalSettingsButton" class="danger">
  
           Clear Local Settings
  
         </button>
+ 
+ 
  
         <div class="small">
  
@@ -1682,11 +1888,17 @@ td, th {
  
 </div>
  
+ 
+ 
 <div id="toast" role="status" aria-live="polite"></div>
+ 
+ 
  
 <script>
  
 "use strict";
+ 
+ 
  
 /* =====================================
  
@@ -1694,11 +1906,17 @@ td, th {
  
 ===================================== */
  
+ 
+ 
 const DEFAULT_WORKER_URL =
  
   "https://whatsapp-marketinf-api.amolkolekar100000.workers.dev";
  
+ 
+ 
 const $ = (id) => document.getElementById(id);
+ 
+ 
  
 let workerUrl = "";
  
@@ -1716,9 +1934,13 @@ let selectedChatNumber = "";
  
 let unreadChats = {};
  
+ 
+ 
 function showToast(message) {
  
   const toast = $("toast");
+ 
+ 
  
   if (!toast) {
  
@@ -1728,11 +1950,17 @@ function showToast(message) {
  
   }
  
+ 
+ 
   toast.textContent = message;
  
   toast.classList.add("show");
  
+ 
+ 
   clearTimeout(window.__toastTimer);
+ 
+ 
  
   window.__toastTimer = setTimeout(() => {
  
@@ -1742,6 +1970,8 @@ function showToast(message) {
  
 }
  
+ 
+ 
 function setStatus(id, message) {
  
   const el = $(id);
@@ -1749,6 +1979,8 @@ function setStatus(id, message) {
   if (el) el.textContent = message;
  
 }
+ 
+ 
  
 function escapeHTML(value) {
  
@@ -1768,11 +2000,15 @@ function escapeHTML(value) {
  
 }
  
+ 
+ 
 function getWorkerUrl() {
  
   const saved = localStorage.getItem("ak_worker_url");
  
   const input = $("workerUrl");
+ 
+ 
  
   return (
  
@@ -1786,11 +2022,15 @@ function getWorkerUrl() {
  
 }
  
+ 
+ 
 function getProjectWorkerUrl(project) {
  
   const key = "ak_project_worker_" + project;
  
   const saved = localStorage.getItem(key);
+ 
+ 
  
   const projectDefaults = {
  
@@ -1798,13 +2038,19 @@ function getProjectWorkerUrl(project) {
  
       "https://whatsapp-marketinf-api.amolkolekar100000.workers.dev",
  
+ 
+ 
     "2nd New Launch":
  
       "https://ak-properties-new-launch-2.amolkolekar100000.workers.dev",
  
+ 
+ 
     "3rd New Launch":
  
       "https://ak-properties-new-launch-3.amolkolekar100000.workers.dev",
+ 
+ 
  
     "4th New Launch": "",
  
@@ -1825,6 +2071,8 @@ function getProjectWorkerUrl(project) {
     "Godrej Properties 5": ""
  
   };
+ 
+ 
  
   const dedicatedWorkerProjects = [
  
@@ -1850,6 +2098,8 @@ function getProjectWorkerUrl(project) {
  
   ];
  
+ 
+ 
   if (
  
     dedicatedWorkerProjects.includes(project) &&
@@ -1861,6 +2111,8 @@ function getProjectWorkerUrl(project) {
     return "";
  
   }
+ 
+ 
  
   return (
  
@@ -1874,9 +2126,13 @@ function getProjectWorkerUrl(project) {
  
 }
  
+ 
+ 
 function updateProjectScopeLabels(project = currentProject) {
  
   const baseUrl = getProjectWorkerUrl(project);
+ 
+ 
  
   const workerText = baseUrl
  
@@ -1884,11 +2140,15 @@ function updateProjectScopeLabels(project = currentProject) {
  
     : "Worker URL not configured — set it in API Settings → Project Settings";
  
+ 
+ 
   ["liveChatProjectScope", "incoming2ProjectScope"].forEach((id) => {
  
     const el = $(id);
  
     if (!el) return;
+ 
+ 
  
     el.innerHTML =
  
@@ -1900,11 +2160,15 @@ function updateProjectScopeLabels(project = currentProject) {
  
 }
  
+ 
+ 
 async function apiRequest(path, options = {}, projectOverride = null) {
  
   const project = projectOverride || currentProject;
  
   const baseUrl = getProjectWorkerUrl(project);
+ 
+ 
  
   if (!baseUrl) {
  
@@ -1918,6 +2182,8 @@ async function apiRequest(path, options = {}, projectOverride = null) {
  
   }
  
+ 
+ 
   const response = await fetch(baseUrl + path, {
  
     ...options,
@@ -1930,7 +2196,11 @@ async function apiRequest(path, options = {}, projectOverride = null) {
  
   });
  
+ 
+ 
   const data = await response.json().catch(() => ({}));
+ 
+ 
  
   if (!response.ok || data.success === false) {
  
@@ -1948,6 +2218,8 @@ async function apiRequest(path, options = {}, projectOverride = null) {
  
   }
  
+ 
+ 
   return data;
  
 } 
@@ -1958,6 +2230,8 @@ async function apiRequest(path, options = {}, projectOverride = null) {
  
 ===================================== */
  
+ 
+ 
 function showPage(page) {
  
   document.querySelectorAll(".view").forEach((view) => {
@@ -1966,11 +2240,15 @@ function showPage(page) {
  
   });
  
+ 
+ 
   document.querySelectorAll("nav button").forEach((button) => {
  
     button.classList.toggle("active", button.dataset.page === page);
  
   });
+ 
+ 
  
   if (page === "dashboard") refreshDashboard();
  
@@ -1988,17 +2266,23 @@ function showPage(page) {
  
 }
  
+ 
+ 
 document.querySelectorAll("nav button[data-page]").forEach((button) => {
  
   button.addEventListener("click", () => showPage(button.dataset.page));
  
 });
  
+ 
+ 
 async function checkConnection() {
  
   try {
  
     const data = await apiRequest("/health");
+ 
+ 
  
     setStatus(
  
@@ -2008,6 +2292,8 @@ async function checkConnection() {
  
     );
  
+ 
+ 
     setStatus(
  
       "workerStatus",
@@ -2015,6 +2301,8 @@ async function checkConnection() {
       "Connected successfully: " + getProjectWorkerUrl(currentProject)
  
     );
+ 
+ 
  
     return data;
  
@@ -2030,13 +2318,19 @@ async function checkConnection() {
  
 }
  
+ 
+ 
 async function loadPhoneNumbers() {
  
   const data = await apiRequest("/phone-numbers");
  
   phoneNumbers = data.data || data.phoneNumbers || [];
  
+ 
+ 
   const selectIds = ["sendNumber"];
+ 
+ 
  
   selectIds.forEach((id) => {
  
@@ -2044,7 +2338,11 @@ async function loadPhoneNumbers() {
  
     if (!select) return;
  
+ 
+ 
     select.innerHTML = "";
+ 
+ 
  
     phoneNumbers.forEach((number) => {
  
@@ -2058,9 +2356,13 @@ async function loadPhoneNumbers() {
  
         `${number.displayPhoneNumber || number.id}`;
  
+ 
+ 
       select.appendChild(option);
  
     });
+ 
+ 
  
     if (!phoneNumbers.length) {
  
@@ -2069,6 +2371,8 @@ async function loadPhoneNumbers() {
     }
  
   });
+ 
+ 
  
   if ($("numberList")) {
  
@@ -2098,6 +2402,8 @@ async function loadPhoneNumbers() {
  
 }
  
+ 
+ 
 async function loadTemplates() {
  
   try {
@@ -2106,9 +2412,13 @@ async function loadTemplates() {
  
     templates = data.data || data.templates || [];
  
+ 
+ 
     renderTemplateTable();
  
     renderCampaignTemplateSelect();
+ 
+ 
  
     setStatus("templateStatus", `${templates.length} templates loaded.`);
  
@@ -2120,11 +2430,15 @@ async function loadTemplates() {
  
 }
  
+ 
+ 
 function renderTemplateTable() {
  
   const tbody = $("templateTable");
  
   if (!tbody) return;
+ 
+ 
  
   tbody.innerHTML = templates.map((template) => `
  
@@ -2144,6 +2458,8 @@ function renderTemplateTable() {
  
 }
  
+ 
+ 
 function isCarouselTemplate(template) {
  
   return (template.components || []).some(
@@ -2156,15 +2472,21 @@ function isCarouselTemplate(template) {
  
 }
  
+ 
+ 
 function renderCampaignTemplateSelect() {
  
   const select = $("campaignTemplate");
  
   if (!select) return;
  
+ 
+ 
   select.innerHTML =
  
     '<option value="">Select approved template</option>';
+ 
+ 
  
   templates
  
@@ -2174,6 +2496,8 @@ function renderCampaignTemplateSelect() {
  
       const option = document.createElement("option");
  
+ 
+ 
       option.value = template.name;
  
       option.textContent =
@@ -2182,11 +2506,15 @@ function renderCampaignTemplateSelect() {
  
         (isCarouselTemplate(template) ? " — CAROUSEL" : "");
  
+ 
+ 
       select.appendChild(option);
  
     });
  
 }
+ 
+ 
  
 function getSelectedTemplate() {
  
@@ -2196,77 +2524,94 @@ function getSelectedTemplate() {
  
 }
  
-function getTemplateHeaderFormat(template = getSelectedTemplate()) {
-  const header = (template?.components || []).find(
-    component => String(component.type || "").toUpperCase() === "HEADER"
-  );
-  return String(header?.format || "TEXT").toUpperCase();
-}
  
-function updateTemplateHeaderMediaFields() {
-  const template = getSelectedTemplate();
-  const panel = $("templateHeaderMediaFields");
-  const input = $("templateHeaderMediaFile");
-  const preview = $("templateHeaderMediaPreview");
-  const format = getTemplateHeaderFormat(template);
-  if (!panel || !input) return;
-  input.value = "";
-  if (preview) preview.innerHTML = "";
-  const supported = ["IMAGE", "VIDEO"].includes(format) && !isCarouselTemplate(template);
-  panel.style.display = supported ? "block" : "none";
-  if (!supported) return;
-  $("templateHeaderMediaHeading").textContent = format === "IMAGE" ? "Template Header Image" : "Template Header Video";
-  $("templateHeaderMediaHint").textContent = format === "IMAGE"
-    ? "या Approved Template साठी Image निवडा. JPG / PNG."
-    : "या Approved Template साठी Video निवडा. MP4 format.";
-  $("templateHeaderMediaLabel").textContent = format === "IMAGE" ? "Upload Image" : "Upload Video";
-  input.accept = format === "IMAGE" ? "image/jpeg,image/png" : "video/mp4";
-}
  
 function updateCampaignTemplateFields() {
   const template = getSelectedTemplate();
   const carouselFields = $("carouselFields");
   const variableFields = $("variableFields");
+  const headerMediaFields = $("headerMediaFields");
+ 
+  if (headerMediaFields) {
+    headerMediaFields.style.display = "none";
+    $("headerMediaFile").value = "";
+    $("headerMediaPreview").textContent = "";
+  }
   if (!template) {
     if (carouselFields) carouselFields.style.display = "none";
     if (variableFields) variableFields.innerHTML = "";
-    updateTemplateHeaderMediaFields();
     return;
   }
+ 
   const carousel = isCarouselTemplate(template);
   if (carouselFields) carouselFields.style.display = carousel ? "block" : "none";
   if (carousel) {
     const carouselComponent = (template.components || []).find(
-      component => String(component.type || "").toUpperCase() === "CAROUSEL"
+      (component) => String(component.type || "").toUpperCase() === "CAROUSEL"
     );
     const cardCount = Array.isArray(carouselComponent?.cards) ? carouselComponent.cards.length : 0;
     renderCarouselSendInputs(cardCount);
-    if (variableFields) variableFields.innerHTML = `<div class="status">Carousel template selected. ${cardCount} card images are required.</div>`;
-    updateTemplateHeaderMediaFields();
+    if (variableFields) {
+      variableFields.innerHTML = `<div class="status">Carousel template selected. ${cardCount} card images are required.</div>`;
+    }
     return;
   }
-  const body = (template.components || []).find(component => String(component.type || "").toUpperCase() === "BODY");
-  const text = body?.text || "";
-  const matches = [...text.matchAll(/\{\{\s*(\d+)\s*\}\}/g)];
+ 
+  const header = (template.components || []).find(
+    (component) => String(component.type || "").toUpperCase() === "HEADER"
+  );
+  const headerFormat = String(header?.format || "").toUpperCase();
+  if (headerMediaFields && ["IMAGE", "VIDEO"].includes(headerFormat)) {
+    headerMediaFields.style.display = "block";
+    $("headerMediaHeading").textContent = `${headerFormat} Header Upload`;
+    $("headerMediaLabel").textContent = headerFormat === "IMAGE"
+      ? "Select Header Image (JPG/PNG)" : "Select Header Video (MP4)";
+    $("headerMediaFile").accept = headerFormat === "IMAGE"
+      ? "image/jpeg,image/png" : "video/mp4";
+    $("headerMediaNotice").textContent = headerFormat === "IMAGE"
+      ? "Upload a JPG or PNG image for this template's IMAGE header."
+      : "Upload an MP4 video for this template's VIDEO header.";
+  }
+ 
+  const body = (template.components || []).find(
+    (component) => String(component.type || "").toUpperCase() === "BODY"
+  );
+  const matches = [...(body?.text || "").matchAll(/\{\{\s*(\d+)\s*\}\}/g)];
   const count = matches.reduce((max, match) => Math.max(max, Number(match[1])), 0);
   if (variableFields) {
     variableFields.innerHTML = Array.from({ length: count }, (_, index) => `
       <label for="variable${index + 1}">Variable {{${index + 1}}}</label>
-      <input id="variable${index + 1}" class="template-variable" type="text" placeholder="Enter value for {{${index + 1}}}">
+      <input id="variable${index + 1}" class="template-variable" type="text"
+        placeholder="Enter value for {{${index + 1}}}">
     `).join("");
   }
-  updateTemplateHeaderMediaFields();
 }
  
-$("templateHeaderMediaFile")?.addEventListener("change", () => {
-  const file = $("templateHeaderMediaFile").files?.[0];
-  const format = getTemplateHeaderFormat();
-  const preview = $("templateHeaderMediaPreview");
-  if (!file || !preview) return;
-  const url = URL.createObjectURL(file);
-  preview.innerHTML = format === "IMAGE"
-    ? `<img src="${url}" alt="Header image preview" style="max-width:260px;max-height:220px;border-radius:8px">`
-    : `<video src="${url}" controls style="max-width:360px;width:100%;border-radius:8px"></video>`;
+$("headerMediaFile")?.addEventListener("change", () => {
+  const file = $("headerMediaFile").files?.[0];
+  const template = getSelectedTemplate();
+  const header = (template?.components || []).find(
+    (component) => String(component.type || "").toUpperCase() === "HEADER"
+  );
+  const format = String(header?.format || "").toUpperCase();
+  const preview = $("headerMediaPreview");
+  if (!file || !preview) { if (preview) preview.textContent = ""; return; }
+  const isImage = format === "IMAGE";
+  const validType = isImage
+    ? ["image/jpeg", "image/png"].includes(file.type)
+    : file.type === "video/mp4";
+  const maxBytes = isImage ? 15 * 1024 * 1024 : 16 * 1024 * 1024;
+  if (!validType) {
+    $("headerMediaFile").value = "";
+    preview.textContent = isImage ? "Please select JPG or PNG." : "Please select an MP4 video.";
+    return;
+  }
+  if (file.size > maxBytes) {
+    $("headerMediaFile").value = "";
+    preview.textContent = `File is too large. Maximum size: ${isImage ? "15 MB" : "16 MB"}.`;
+    return;
+  }
+  preview.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
 });
  
 $("campaignTemplate")?.addEventListener(
@@ -2276,6 +2621,8 @@ $("campaignTemplate")?.addEventListener(
   updateCampaignTemplateFields
  
 );
+ 
+ 
  
 async function loadCampaignData() {
  
@@ -2297,19 +2644,27 @@ async function loadCampaignData() {
  
 }
  
+ 
+ 
 /* =====================================
  
    CAROUSEL IMAGE UPLOAD AND SEND
  
 ===================================== */
  
+ 
+ 
 async function uploadCarouselImage(file, phoneNumberId) {
  
   const form = new FormData();
  
+ 
+ 
   form.append("file", file);
  
   form.append("phoneNumberId", phoneNumberId);
+ 
+ 
  
   const data = await apiRequest(
  
@@ -2325,15 +2680,21 @@ async function uploadCarouselImage(file, phoneNumberId) {
  
   );
  
+ 
+ 
   if (!data.mediaId) {
  
     throw new Error("Meta did not return a media ID.");
  
   }
  
+ 
+ 
   return data.mediaId;
  
 }
+ 
+ 
  
 function getCarouselCardCount(template = getSelectedTemplate()) {
  
@@ -2346,6 +2707,8 @@ function getCarouselCardCount(template = getSelectedTemplate()) {
   return Array.isArray(component?.cards) ? component.cards.length : 0;
  
 }
+ 
+ 
  
 function renderCarouselSendInputs(count) {
  
@@ -2365,6 +2728,8 @@ function renderCarouselSendInputs(count) {
  
 }
  
+ 
+ 
 function getCarouselFiles() {
  
   return Array.from({ length: getCarouselCardCount() }, (_, index) => {
@@ -2377,9 +2742,13 @@ function getCarouselFiles() {
  
 }
  
+ 
+ 
 async function sendCarouselMessage(to) {
  
   const template = getSelectedTemplate();
+ 
+ 
  
   if (!template || !isCarouselTemplate(template)) {
  
@@ -2387,7 +2756,11 @@ async function sendCarouselMessage(to) {
  
   }
  
+ 
+ 
   const phoneNumberId = $("sendNumber")?.value;
+ 
+ 
  
   if (!phoneNumberId) {
  
@@ -2395,7 +2768,11 @@ async function sendCarouselMessage(to) {
  
   }
  
+ 
+ 
   const files = getCarouselFiles();
+ 
+ 
  
   if (files.some((file) => !file)) {
  
@@ -2403,7 +2780,11 @@ async function sendCarouselMessage(to) {
  
   }
  
+ 
+ 
   const mediaIds = [];
+ 
+ 
  
   for (let index = 0; index < files.length; index++) {
  
@@ -2415,6 +2796,8 @@ async function sendCarouselMessage(to) {
  
     );
  
+ 
+ 
     const mediaId = await uploadCarouselImage(
  
       files[index],
@@ -2423,11 +2806,17 @@ async function sendCarouselMessage(to) {
  
     );
  
+ 
+ 
     mediaIds.push(mediaId);
  
   }
  
+ 
+ 
   setStatus("campaignStatus", "Sending Carousel message...");
+ 
+ 
  
   return await apiRequest("/carousel/send", {
  
@@ -2453,45 +2842,116 @@ async function sendCarouselMessage(to) {
  
 }
  
-async function sendNormalTemplate(to) {
-  const template = getSelectedTemplate();
-  if (!template || isCarouselTemplate(template)) throw new Error("Select a normal approved template.");
-  const phoneNumberId = $("sendNumber")?.value;
-  const body = (template.components || []).find(component => String(component.type || "").toUpperCase() === "BODY");
-  const text = body?.text || "";
-  const matches = [...text.matchAll(/\{\{\s*(\d+)\s*\}\}/g)];
-  const count = matches.reduce((max, match) => Math.max(max, Number(match[1])), 0);
-  const variables = [];
-  for (let index = 1; index <= count; index++) {
-    const value = $("variable" + index)?.value || "";
-    if (!value.trim()) throw new Error(`Fill Variable {{${index}}}.`);
-    variables.push(value);
-  }
-  const format = getTemplateHeaderFormat(template);
-  let headerImageId = "";
-  let headerVideoId = "";
-  if (format === "IMAGE" || format === "VIDEO") {
-    const file = $("templateHeaderMediaFile")?.files?.[0];
-    if (!file) throw new Error(`Select the ${format === "IMAGE" ? "Image" : "Video"} for this approved template.`);
-    setStatus("campaignStatus", `Uploading template ${format.toLowerCase()} to WhatsApp...`);
-    const mediaId = await uploadTemplateHeaderMedia(file, phoneNumberId, format);
-    if (format === "IMAGE") headerImageId = mediaId;
-    else headerVideoId = mediaId;
-  }
-  return await apiRequest("/send-template", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ to, phoneNumberId, templateName: template.name, language: template.language, variables, headerImageId, headerVideoId })
-  });
-}
  
-async function uploadTemplateHeaderMedia(file, phoneNumberId, format) {
+ 
+async function uploadHeaderMedia(file, phoneNumberId, format) {
   const form = new FormData();
   form.append("file", file);
   form.append("phoneNumberId", phoneNumberId);
+  form.append("mediaType", format.toLowerCase());
   const data = await apiRequest("/carousel/media-upload", { method: "POST", body: form });
-  if (!data.mediaId) throw new Error("Meta did not return a media ID for the template header.");
+  if (!data.mediaId) throw new Error("Meta did not return a media ID.");
   return data.mediaId;
+}
+ 
+async function sendNormalTemplate(to) {
+ 
+  const template = getSelectedTemplate();
+ 
+ 
+ 
+  if (!template || isCarouselTemplate(template)) {
+ 
+    throw new Error("Select a normal approved template.");
+ 
+  }
+ 
+ 
+ 
+  const phoneNumberId = $("sendNumber")?.value;
+ 
+ 
+ 
+  const body = (template.components || []).find(
+ 
+    (component) =>
+ 
+      String(component.type || "").toUpperCase() === "BODY"
+ 
+  );
+ 
+ 
+ 
+  const text = body?.text || "";
+ 
+  const matches = [...text.matchAll(/\{\{\s*(\d+)\s*\}\}/g)];
+ 
+ 
+ 
+  const count = matches.reduce(
+ 
+    (max, match) => Math.max(max, Number(match[1])),
+ 
+    0
+ 
+  );
+ 
+ 
+ 
+  const variables = [];
+ 
+ 
+ 
+  for (let index = 1; index <= count; index++) {
+ 
+    const value = $("variable" + index)?.value || "";
+ 
+ 
+ 
+    if (!value.trim()) {
+ 
+      throw new Error(`Fill Variable {{${index}}}.`);
+ 
+    }
+ 
+ 
+ 
+    variables.push(value);
+ 
+  }
+ 
+ 
+ 
+  const header = (template.components || []).find(
+ 
+    (component) =>
+ 
+      String(component.type || "").toUpperCase() === "HEADER"
+ 
+  );
+ 
+ 
+ 
+  let headerImageId = "";
+  let headerVideoId = "";
+  if (header && ["IMAGE", "VIDEO"].includes(String(header.format || "").toUpperCase())) {
+    const format = String(header.format).toUpperCase();
+    const file = $("headerMediaFile")?.files?.[0];
+    if (!file) throw new Error(`${format} header media is required.`);
+    setStatus("campaignStatus", `Uploading ${format} header media...`);
+    const mediaId = await uploadHeaderMedia(file, phoneNumberId, format);
+    if (format === "IMAGE") headerImageId = mediaId;
+    else headerVideoId = mediaId;
+  }
+ 
+  return await apiRequest("/send-template", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      to, phoneNumberId, templateName: template.name,
+      language: template.language, variables, headerImageId, headerVideoId
+    })
+  });
 }
  
 /* =====================================
@@ -2500,9 +2960,13 @@ async function uploadTemplateHeaderMedia(file, phoneNumberId, format) {
  
 ===================================== */
  
+ 
+ 
 async function sendCampaign(testOnly = false) {
  
   const template = getSelectedTemplate();
+ 
+ 
  
   if (!template) {
  
@@ -2512,6 +2976,8 @@ async function sendCampaign(testOnly = false) {
  
   }
  
+ 
+ 
   if (!$("consent").checked) {
  
     showToast("Confirm recipient opt-in before sending.");
@@ -2519,6 +2985,8 @@ async function sendCampaign(testOnly = false) {
     return;
  
   }
+ 
+ 
  
   const numbers = $("recipients").value
  
@@ -2528,6 +2996,8 @@ async function sendCampaign(testOnly = false) {
  
     .filter((number) => number.length >= 10 && number.length <= 15);
  
+ 
+ 
   if (!numbers.length) {
  
     showToast("Enter a valid recipient number.");
@@ -2536,7 +3006,11 @@ async function sendCampaign(testOnly = false) {
  
   }
  
+ 
+ 
   const targets = testOnly ? [numbers[0]] : numbers;
+ 
+ 
  
   if (!testOnly && !confirm(`Send campaign to ${targets.length} recipients?`)) {
  
@@ -2544,9 +3018,13 @@ async function sendCampaign(testOnly = false) {
  
   }
  
+ 
+ 
   $("sendTestButton").disabled = true;
  
   $("startCampaignButton").disabled = true;
+ 
+ 
  
   let success = 0;
  
@@ -2554,11 +3032,15 @@ async function sendCampaign(testOnly = false) {
  
   const results = [];
  
+ 
+ 
   try {
  
     for (let index = 0; index < targets.length; index++) {
  
       const number = targets[index];
+ 
+ 
  
       try {
  
@@ -2570,13 +3052,19 @@ async function sendCampaign(testOnly = false) {
  
         );
  
+ 
+ 
         const result = isCarouselTemplate(template)
  
           ? await sendCarouselMessage(number)
  
           : await sendNormalTemplate(number);
  
+ 
+ 
         success++;
+ 
+ 
  
         results.push({
  
@@ -2588,9 +3076,13 @@ async function sendCampaign(testOnly = false) {
  
         });
  
+ 
+ 
       } catch (error) {
  
         failed++;
+ 
+ 
  
         results.push({
  
@@ -2604,9 +3096,13 @@ async function sendCampaign(testOnly = false) {
  
       }
  
+ 
+ 
       $("sendResult").textContent =
  
         JSON.stringify(results, null, 2);
+ 
+ 
  
       if (index < targets.length - 1) {
  
@@ -2616,6 +3112,8 @@ async function sendCampaign(testOnly = false) {
  
     }
  
+ 
+ 
     setStatus(
  
       "campaignStatus",
@@ -2624,7 +3122,11 @@ async function sendCampaign(testOnly = false) {
  
     );
  
+ 
+ 
     showToast(`Campaign completed: ${success} success, ${failed} failed.`);
+ 
+ 
  
   } finally {
  
@@ -2636,15 +3138,21 @@ async function sendCampaign(testOnly = false) {
  
 }
  
+ 
+ 
 $("sendTestButton")?.addEventListener("click", () => sendCampaign(true));
  
 $("startCampaignButton")?.addEventListener("click", () => sendCampaign(false));
+ 
+ 
  
 /* =====================================
  
    CAROUSEL TEMPLATE BUILDER (2 TO 10)
  
 ===================================== */
+ 
+ 
  
 function renderCarouselTemplateCardInputs() {
  
@@ -2676,6 +3184,8 @@ function renderCarouselTemplateCardInputs() {
  
 }
  
+ 
+ 
 async function createCarouselTemplate() {
  
   const button = $("createCarouselTemplateButton");
@@ -2688,9 +3198,13 @@ async function createCarouselTemplate() {
  
   const cards = [];
  
+ 
+ 
   if (count < 2 || count > 10) throw new Error("Select between 2 and 10 cards.");
  
   if (!mainBody || mainBody.length > 1024) throw new Error("Main message is required (max 1024 characters).");
+ 
+ 
  
   for (let i = 1; i <= count; i++) {
  
@@ -2709,6 +3223,8 @@ async function createCarouselTemplate() {
     cards.push({ file, bodyText });
  
   }
+ 
+ 
  
   button.disabled = true;
  
@@ -2732,6 +3248,8 @@ async function createCarouselTemplate() {
  
     }
  
+ 
+ 
     setStatus("carouselTemplateCreateStatus", `Submitting ${templateName} (${count} cards) to Meta for review...`);
  
     const result = await apiRequest("/carousel/create-template", {
@@ -2753,6 +3271,8 @@ async function createCarouselTemplate() {
       })
  
     });
+ 
+ 
  
     setStatus("carouselTemplateCreateStatus",
  
@@ -2781,17 +3301,23 @@ async function createCarouselTemplate() {
  
 }
  
+ 
+ 
 $("carouselTemplateCardCount")?.addEventListener("change", renderCarouselTemplateCardInputs);
  
 $("createCarouselTemplateButton")?.addEventListener("click", createCarouselTemplate);
  
 renderCarouselTemplateCardInputs();
  
+ 
+ 
 /* =====================================
  
    DASHBOARD REPORTS
  
 ===================================== */
+ 
+ 
  
 async function refreshDashboard() {
  
@@ -2807,7 +3333,11 @@ async function refreshDashboard() {
  
     ]);
  
+ 
+ 
     const totals = report.totals || {};
+ 
+ 
  
     $("total").textContent = totals.totalMessages || 0;
  
@@ -2815,21 +3345,33 @@ async function refreshDashboard() {
  
     $("outgoingCount").textContent = totals.outgoing || 0;
  
+ 
+ 
     const rows = messageData.data || messageData.messages || [];
+ 
+ 
  
     const contacts = new Set(rows.map((row) => row.wa_id));
  
     $("contactCount").textContent = contacts.size;
  
+ 
+ 
     $("unreadCount").textContent =
  
       Object.values(unreadChats).reduce((a, b) => a + b, 0);
  
+ 
+ 
     phoneNumbers = numberData.data || [];
+ 
+ 
  
     $("dashStatus").textContent =
  
       `Dashboard updated: ${new Date().toLocaleString()}`;
+ 
+ 
  
     $("numberList").innerHTML = phoneNumbers.map((number) => `
  
@@ -2843,7 +3385,11 @@ async function refreshDashboard() {
  
     `).join("") || "No numbers found.";
  
+ 
+ 
     const daily = report.daily || [];
+ 
+ 
  
     $("dailyReports").innerHTML = daily.slice(0, 7).map((day) => `
  
@@ -2861,11 +3407,17 @@ async function refreshDashboard() {
  
     `).join("");
  
+ 
+ 
     drawMessageChart(daily);
+ 
+ 
  
     $("chartUpdatedAt").textContent =
  
       "Last updated: " + new Date().toLocaleTimeString();
+ 
+ 
  
   } catch (error) {
  
@@ -2875,25 +3427,39 @@ async function refreshDashboard() {
  
 }
  
+ 
+ 
 function drawMessageChart(daily) {
  
   const canvas = $("liveMessageChart");
  
   if (!canvas) return;
  
+ 
+ 
   const ctx = canvas.getContext("2d");
+ 
+ 
  
   const width = canvas.clientWidth || 600;
  
   const height = 220;
  
+ 
+ 
   canvas.width = width;
  
   canvas.height = height;
  
+ 
+ 
   ctx.clearRect(0, 0, width, height);
  
+ 
+ 
   const data = daily.slice(0, 7).reverse();
+ 
+ 
  
   if (!data.length) {
  
@@ -2903,6 +3469,8 @@ function drawMessageChart(daily) {
  
   }
  
+ 
+ 
   const max = Math.max(
  
     1,
@@ -2911,19 +3479,29 @@ function drawMessageChart(daily) {
  
   );
  
+ 
+ 
   const barWidth = Math.max(8, width / (data.length * 3));
+ 
+ 
  
   data.forEach((item, index) => {
  
     const x = 30 + index * (width - 60) / data.length;
  
+ 
+ 
     const incomingHeight =
  
       ((item.incoming || 0) / max) * 150;
  
+ 
+ 
     const outgoingHeight =
  
       ((item.outgoing || 0) / max) * 150;
+ 
+ 
  
     ctx.fillStyle = "#2563eb";
  
@@ -2939,6 +3517,8 @@ function drawMessageChart(daily) {
  
     );
  
+ 
+ 
     ctx.fillStyle = "#087f5b";
  
     ctx.fillRect(
@@ -2952,6 +3532,8 @@ function drawMessageChart(daily) {
       outgoingHeight
  
     );
+ 
+ 
  
     ctx.fillStyle = "#333";
  
@@ -2969,6 +3551,8 @@ function drawMessageChart(daily) {
  
   });
  
+ 
+ 
   ctx.fillStyle = "#2563eb";
  
   ctx.fillRect(15, 10, 10, 10);
@@ -2976,6 +3560,8 @@ function drawMessageChart(daily) {
   ctx.fillStyle = "#333";
  
   ctx.fillText("Incoming", 30, 19);
+ 
+ 
  
   ctx.fillStyle = "#087f5b";
  
@@ -2987,11 +3573,15 @@ function drawMessageChart(daily) {
  
 }
  
+ 
+ 
 /* =====================================
  
    MESSAGE HISTORY
  
 ===================================== */
+ 
+ 
  
 async function loadMessages() {
  
@@ -3001,7 +3591,11 @@ async function loadMessages() {
  
     messages = data.data || data.messages || [];
  
+ 
+ 
     renderMessageHistory();
+ 
+ 
  
   } catch (error) {
  
@@ -3011,13 +3605,19 @@ async function loadMessages() {
  
 }
  
+ 
+ 
 function renderMessageHistory() {
  
   const tbody = $("historyTable");
  
   if (!tbody) return;
  
+ 
+ 
   const query = ($("historySearch")?.value || "").toLowerCase();
+ 
+ 
  
   const filtered = messages.filter((message) => {
  
@@ -3032,6 +3632,8 @@ function renderMessageHistory() {
     );
  
   });
+ 
+ 
  
   tbody.innerHTML = filtered.map((message) => `
  
@@ -3053,21 +3655,29 @@ function renderMessageHistory() {
  
 }
  
+ 
+ 
 /* =====================================
  
    LIVE CHAT
  
 ===================================== */
  
+ 
+ 
 function groupChats(rows) {
  
   const map = new Map();
+ 
+ 
  
   rows.forEach((message) => {
  
     const phone = String(message.wa_id || "");
  
     if (!phone) return;
+ 
+ 
  
     if (!map.has(phone)) {
  
@@ -3085,13 +3695,19 @@ function groupChats(rows) {
  
     }
  
+ 
+ 
     map.get(phone).messages.push(message);
  
   });
  
+ 
+ 
   return [...map.values()];
  
 }
+ 
+ 
  
 async function loadChats() {
  
@@ -3101,11 +3717,17 @@ async function loadChats() {
  
     const rows = data.data || data.messages || [];
  
+ 
+ 
     const chats = groupChats(rows);
+ 
+ 
  
     $("chatList").innerHTML = chats.map((chat) => {
  
       const last = chat.messages[0];
+ 
+ 
  
       return `
  
@@ -3113,13 +3735,19 @@ async function loadChats() {
  
           data-phone="${escapeHTML(chat.phone)}">
  
+ 
+ 
           <b>${escapeHTML(chat.name)}</b>
+ 
+ 
  
           <span class="preview-text">
  
             ${escapeHTML(last?.message || "")}
  
           </span>
+ 
+ 
  
           <span class="small">
  
@@ -3132,6 +3760,8 @@ async function loadChats() {
       `;
  
     }).join("") || "No conversations found.";
+ 
+ 
  
     document.querySelectorAll(".chat-contact[data-phone]").forEach((item) => {
  
@@ -3147,11 +3777,15 @@ async function loadChats() {
  
     });
  
+ 
+ 
     if (selectedChatNumber) {
  
       renderChatHistory(rows, selectedChatNumber);
  
     }
+ 
+ 
  
   } catch (error) {
  
@@ -3161,6 +3795,8 @@ async function loadChats() {
  
 }
  
+ 
+ 
 function renderChatHistory(rows, phone) {
  
   const selected = rows
@@ -3169,7 +3805,11 @@ function renderChatHistory(rows, phone) {
  
     .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
  
+ 
+ 
   $("chatTitle").textContent = phone;
+ 
+ 
  
   $("chatHistory").innerHTML = selected.map((message) => `
  
@@ -3189,9 +3829,13 @@ function renderChatHistory(rows, phone) {
  
   `).join("");
  
+ 
+ 
   $("chatHistory").scrollTop = $("chatHistory").scrollHeight;
  
 }
+ 
+ 
  
 $("backToChats")?.addEventListener("click", () => {
  
@@ -3199,9 +3843,13 @@ $("backToChats")?.addEventListener("click", () => {
  
 });
  
+ 
+ 
 $("chatSearch")?.addEventListener("input", () => {
  
   const query = $("chatSearch").value.toLowerCase();
+ 
+ 
  
   document.querySelectorAll(".chat-contact").forEach((item) => {
  
@@ -3213,6 +3861,8 @@ $("chatSearch")?.addEventListener("input", () => {
  
 });
  
+ 
+ 
 async function sendReply() {
  
   const phone = selectedChatNumber;
@@ -3220,6 +3870,8 @@ async function sendReply() {
   const message = $("replyText").value.trim();
  
   const file = $("replyFile").files[0];
+ 
+ 
  
   if (!phone) {
  
@@ -3229,6 +3881,8 @@ async function sendReply() {
  
   }
  
+ 
+ 
   if (!message && !file) {
  
     showToast("Enter message or select a file.");
@@ -3237,9 +3891,13 @@ async function sendReply() {
  
   }
  
+ 
+ 
   try {
  
     let result;
+ 
+ 
  
     if (file) {
  
@@ -3251,7 +3909,11 @@ async function sendReply() {
  
       form.append("caption", message);
  
+ 
+ 
       const baseUrl = getProjectWorkerUrl(currentProject);
+ 
+ 
  
       const response = await fetch(baseUrl + "/send-media", {
  
@@ -3261,13 +3923,19 @@ async function sendReply() {
  
       });
  
+ 
+ 
       result = await response.json();
+ 
+ 
  
       if (!response.ok || result.success === false) {
  
         throw new Error(result.error || "Media send failed.");
  
       }
+ 
+ 
  
     } else {
  
@@ -3291,13 +3959,19 @@ async function sendReply() {
  
     }
  
+ 
+ 
     $("replyText").value = "";
  
     $("replyFile").value = "";
  
+ 
+ 
     showToast("Reply submitted.");
  
     await loadChats();
+ 
+ 
  
   } catch (error) {
  
@@ -3307,13 +3981,19 @@ async function sendReply() {
  
 }
  
+ 
+ 
 $("replyButton")?.addEventListener("click", sendReply);
+ 
+ 
  
 /* =====================================
  
    INCOMING CHAT 2
  
 ===================================== */
+ 
+ 
  
 async function loadIncoming2() {
  
@@ -3323,11 +4003,17 @@ async function loadIncoming2() {
  
     const rows = data.data || data.messages || [];
  
+ 
+ 
     const grouped = groupChats(rows);
+ 
+ 
  
     $("incoming2List").innerHTML = grouped.map((chat) => {
  
       const last = chat.messages[0];
+ 
+ 
  
       return `
  
@@ -3335,15 +4021,21 @@ async function loadIncoming2() {
  
           data-phone="${escapeHTML(chat.phone)}">
  
+ 
+ 
           <b>${escapeHTML(chat.name)}</b>
  
           <span class="new-tag">INCOMING</span>
+ 
+ 
  
           <span class="preview-text">
  
             ${escapeHTML(last?.message || "")}
  
           </span>
+ 
+ 
  
           <span class="small">${escapeHTML(chat.phone)}</span>
  
@@ -3353,11 +4045,15 @@ async function loadIncoming2() {
  
     }).join("") || "No incoming messages.";
  
+ 
+ 
     document.querySelectorAll(".incoming2-item").forEach((item) => {
  
       item.addEventListener("click", async () => {
  
         const phone = item.dataset.phone;
+ 
+ 
  
         const full = await apiRequest(
  
@@ -3365,9 +4061,15 @@ async function loadIncoming2() {
  
         );
  
+ 
+ 
         const history = full.data || full.messages || [];
  
+ 
+ 
         $("incoming2Title").textContent = phone;
+ 
+ 
  
         $("incoming2History").innerHTML = history
  
@@ -3393,17 +4095,25 @@ async function loadIncoming2() {
  
           `).join("");
  
+ 
+ 
         $("incoming2Detail").textContent =
  
           "Incoming message history: " + phone;
  
+ 
+ 
         $("incoming2Layout").classList.add("chat-open");
+ 
+ 
  
         selectedChatNumber = phone;
  
       });
  
     });
+ 
+ 
  
     setStatus(
  
@@ -3413,6 +4123,8 @@ async function loadIncoming2() {
  
     );
  
+ 
+ 
   } catch (error) {
  
     setStatus("incoming2Status", error.message);
@@ -3421,15 +4133,21 @@ async function loadIncoming2() {
  
 }
  
+ 
+ 
 $("incoming2Back")?.addEventListener("click", () => {
  
   $("incoming2Layout").classList.remove("chat-open");
  
 });
  
+ 
+ 
 $("incoming2Search")?.addEventListener("input", () => {
  
   const query = $("incoming2Search").value.toLowerCase();
+ 
+ 
  
   document.querySelectorAll(".incoming2-item").forEach((item) => {
  
@@ -3441,9 +4159,13 @@ $("incoming2Search")?.addEventListener("input", () => {
  
 });
  
+ 
+ 
 $("incoming2OpenLiveChat")?.addEventListener("click", () => {
  
   if (!selectedChatNumber) return;
+ 
+ 
  
   showPage("inbox");
  
@@ -3453,11 +4175,15 @@ $("incoming2OpenLiveChat")?.addEventListener("click", () => {
  
 });
  
+ 
+ 
 /* =====================================
  
    INCOMING HISTORY
  
 ===================================== */
+ 
+ 
  
 async function loadIncomingHistory() {
  
@@ -3467,11 +4193,15 @@ async function loadIncomingHistory() {
  
     const rows = data.data || data.messages || [];
  
+ 
+ 
     const incoming = rows.filter(
  
       (message) => message.direction === "incoming"
  
     );
+ 
+ 
  
     $("incomingHistoryTableArea").innerHTML = `
  
@@ -3517,9 +4247,13 @@ async function loadIncomingHistory() {
  
     `;
  
+ 
+ 
     $("incomingHistoryCount").textContent =
  
       incoming.length + " incoming replies shown";
+ 
+ 
  
   } catch (error) {
  
@@ -3529,6 +4263,8 @@ async function loadIncomingHistory() {
  
 }
  
+ 
+ 
 $("incomingHistoryRefresh")?.addEventListener(
  
   "click",
@@ -3537,11 +4273,15 @@ $("incomingHistoryRefresh")?.addEventListener(
  
 );
  
+ 
+ 
 /* =====================================
  
    CONTACTS
  
 ===================================== */
+ 
+ 
  
 function loadLocalContacts() {
  
@@ -3559,13 +4299,19 @@ function loadLocalContacts() {
  
   }
  
+ 
+ 
   renderContacts();
  
 }
  
+ 
+ 
 function renderContacts() {
  
   const query = ($("leadSearch")?.value || "").toLowerCase();
+ 
+ 
  
   const filtered = localContacts.filter((contact) =>
  
@@ -3576,6 +4322,8 @@ function renderContacts() {
       .includes(query)
  
   );
+ 
+ 
  
   $("leadList").innerHTML = filtered.map((contact) => `
  
@@ -3593,6 +4341,8 @@ function renderContacts() {
  
 }
  
+ 
+ 
 $("saveContactButton")?.addEventListener("click", () => {
  
   const name = $("leadName").value.trim();
@@ -3600,6 +4350,8 @@ $("saveContactButton")?.addEventListener("click", () => {
   const phone = $("leadPhone").value.replace(/\D/g, "");
  
   const tag = $("leadTag").value.trim();
+ 
+ 
  
   if (!name || phone.length < 10) {
  
@@ -3609,7 +4361,11 @@ $("saveContactButton")?.addEventListener("click", () => {
  
   }
  
+ 
+ 
   localContacts.push({ name, phone, tag });
+ 
+ 
  
   localStorage.setItem(
  
@@ -3619,11 +4375,15 @@ $("saveContactButton")?.addEventListener("click", () => {
  
   );
  
+ 
+ 
   $("leadName").value = "";
  
   $("leadPhone").value = "";
  
   $("leadTag").value = "";
+ 
+ 
  
   renderContacts();
  
@@ -3631,7 +4391,11 @@ $("saveContactButton")?.addEventListener("click", () => {
  
 });
  
+ 
+ 
 $("leadSearch")?.addEventListener("input", renderContacts);
+ 
+ 
  
 $("exportContactsButton")?.addEventListener("click", () => {
  
@@ -3651,6 +4415,8 @@ $("exportContactsButton")?.addEventListener("click", () => {
  
   ];
  
+ 
+ 
   const csv = rows.map((row) =>
  
     row.map((value) =>
@@ -3661,15 +4427,21 @@ $("exportContactsButton")?.addEventListener("click", () => {
  
   ).join("\n");
  
+ 
+ 
   downloadTextFile("ak-properties-contacts.csv", csv, "text/csv");
  
 });
+ 
+ 
  
 /* =====================================
  
    REPORTS
  
 ===================================== */
+ 
+ 
  
 async function refreshReports() {
  
@@ -3679,6 +4451,8 @@ async function refreshReports() {
  
     const totals = data.totals || {};
  
+ 
+ 
     $("reportTotal").textContent = totals.totalMessages || 0;
  
     $("reportDelivered").textContent = totals.delivered || 0;
@@ -3686,6 +4460,8 @@ async function refreshReports() {
     $("reportRead").textContent = totals.readCount || 0;
  
     $("reportFailed").textContent = totals.failed || 0;
+ 
+ 
  
     $("dailyReportList").innerHTML = (data.daily || []).map((day) => `
  
@@ -3709,7 +4485,11 @@ async function refreshReports() {
  
     `).join("");
  
+ 
+ 
     await loadMessages();
+ 
+ 
  
   } catch (error) {
  
@@ -3719,11 +4499,15 @@ async function refreshReports() {
  
 }
  
+ 
+ 
 $("refreshReportsButton")?.addEventListener("click", refreshReports);
  
 $("refreshHistoryButton")?.addEventListener("click", loadMessages);
  
 $("historySearch")?.addEventListener("input", renderMessageHistory);
+ 
+ 
  
 /* =====================================
  
@@ -3731,9 +4515,13 @@ $("historySearch")?.addEventListener("input", renderMessageHistory);
  
 ===================================== */
  
+ 
+ 
 $("saveWorkerButton")?.addEventListener("click", () => {
  
   const url = $("workerUrl").value.trim().replace(/\/+$/, "");
+ 
+ 
  
   if (!/^https:\/\/.+workers\.dev$/i.test(url)) {
  
@@ -3743,9 +4531,13 @@ $("saveWorkerButton")?.addEventListener("click", () => {
  
   }
  
+ 
+ 
   localStorage.setItem("ak_worker_url", url);
  
   workerUrl = url;
+ 
+ 
  
   showToast("Worker URL saved.");
  
@@ -3753,11 +4545,15 @@ $("saveWorkerButton")?.addEventListener("click", () => {
  
 });
  
+ 
+ 
 $("testWorkerButton")?.addEventListener("click", () => {
  
   checkConnection().catch(() => {});
  
 });
+ 
+ 
  
 $("checkConnection")?.addEventListener("click", () => {
  
@@ -3765,15 +4561,23 @@ $("checkConnection")?.addEventListener("click", () => {
  
 });
  
+ 
+ 
 $("refreshDashboard")?.addEventListener("click", refreshDashboard);
  
+ 
+ 
 $("refreshTemplatesButton")?.addEventListener("click", loadTemplates);
+ 
+ 
  
 $("saveProjectButton")?.addEventListener("click", () => {
  
   const project = $("projectSettingsSelect").value;
  
   const url = $("projectWorkerUrl").value.trim().replace(/\/+$/, "");
+ 
+ 
  
   if (!url) {
  
@@ -3783,6 +4587,8 @@ $("saveProjectButton")?.addEventListener("click", () => {
  
   }
  
+ 
+ 
   if (!/^https:\/\/.+workers\.dev$/i.test(url)) {
  
     showToast("Enter a valid HTTPS Cloudflare Worker URL.");
@@ -3791,7 +4597,11 @@ $("saveProjectButton")?.addEventListener("click", () => {
  
   }
  
+ 
+ 
   localStorage.setItem("ak_project_worker_" + project, url);
+ 
+ 
  
   setStatus("projectStatus", "Saved Worker URL for " + project);
  
@@ -3801,9 +4611,13 @@ $("saveProjectButton")?.addEventListener("click", () => {
  
 });
  
+ 
+ 
 $("projectSettingsSelect")?.addEventListener("change", () => {
  
   const project = $("projectSettingsSelect").value;
+ 
+ 
  
   $("projectWorkerUrl").value =
  
@@ -3813,11 +4627,15 @@ $("projectSettingsSelect")?.addEventListener("change", () => {
  
 });
  
+ 
+ 
 $("refreshApiInfoButton")?.addEventListener("click", async () => {
  
   try {
  
     const data = await apiRequest("/health");
+ 
+ 
  
     $("apiInfo").textContent = JSON.stringify(data, null, 2);
  
@@ -3829,15 +4647,21 @@ $("refreshApiInfoButton")?.addEventListener("click", async () => {
  
 });
  
+ 
+ 
 $("reloadAppButton")?.addEventListener("click", () => {
  
   location.reload();
  
 });
  
+ 
+ 
 $("clearLocalSettingsButton")?.addEventListener("click", () => {
  
   if (!confirm("Clear saved Dashboard settings from this browser?")) return;
+ 
+ 
  
   Object.keys(localStorage)
  
@@ -3851,11 +4675,15 @@ $("clearLocalSettingsButton")?.addEventListener("click", () => {
  
     .forEach((key) => localStorage.removeItem(key));
  
+ 
+ 
   showToast("Local Worker settings cleared.");
  
   location.reload();
  
 });
+ 
+ 
  
 /* =====================================
  
@@ -3863,13 +4691,21 @@ $("clearLocalSettingsButton")?.addEventListener("click", () => {
  
 ===================================== */
  
+ 
+ 
 $("projectSelect")?.addEventListener("change", async () => {
  
   currentProject = $("projectSelect").value;
  
+ 
+ 
   selectedChatNumber = "";
  
+ 
+ 
   updateProjectScopeLabels();
+ 
+ 
  
   setStatus(
  
@@ -3879,7 +4715,11 @@ $("projectSelect")?.addEventListener("change", async () => {
  
   );
  
+ 
+ 
   await checkConnection().catch(() => {});
+ 
+ 
  
   await refreshDashboard();
  
@@ -3887,11 +4727,15 @@ $("projectSelect")?.addEventListener("change", async () => {
  
 });
  
+ 
+ 
 /* =====================================
  
    UTILITY
  
 ===================================== */
+ 
+ 
  
 function downloadTextFile(filename, content, type = "text/plain") {
  
@@ -3899,11 +4743,15 @@ function downloadTextFile(filename, content, type = "text/plain") {
  
   const url = URL.createObjectURL(blob);
  
+ 
+ 
   const link = document.createElement("a");
  
   link.href = url;
  
   link.download = filename;
+ 
+ 
  
   document.body.appendChild(link);
  
@@ -3911,9 +4759,13 @@ function downloadTextFile(filename, content, type = "text/plain") {
  
   link.remove();
  
+ 
+ 
   URL.revokeObjectURL(url);
  
 }
+ 
+ 
  
 /* =====================================
  
@@ -3921,21 +4773,35 @@ function downloadTextFile(filename, content, type = "text/plain") {
  
 ===================================== */
  
+ 
+ 
 async function initializeDashboard() {
  
   workerUrl = getWorkerUrl();
  
+ 
+ 
   $("workerUrl").value = workerUrl;
+ 
+ 
  
   currentProject = $("projectSelect").value;
  
+ 
+ 
   updateProjectScopeLabels();
  
+ 
+ 
   loadLocalContacts();
+ 
+ 
  
   try {
  
     await checkConnection();
+ 
+ 
  
     await Promise.all([
  
@@ -3949,6 +4815,8 @@ async function initializeDashboard() {
  
     ]);
  
+ 
+ 
   } catch (error) {
  
     console.error("Dashboard initialization:", error);
@@ -3957,7 +4825,11 @@ async function initializeDashboard() {
  
 }
  
+ 
+ 
 initializeDashboard();
+ 
+ 
  
 /* Automatic refresh every 3 seconds */
  
@@ -3967,11 +4839,15 @@ setInterval(() => {
  
     document.querySelector(".view.active")?.id;
  
+ 
+ 
   if (activePage === "dashboard") {
  
     refreshDashboard();
  
   }
+ 
+ 
  
   if (activePage === "inbox") {
  
@@ -3979,1361 +4855,22 @@ setInterval(() => {
  
   }
  
+ 
+ 
   if (activePage === "incoming2") {
  
     loadIncoming2();
  
   }
  
+ 
+ 
 }, 3000);
+ 
+ 
  
 </script>
  
 </body>
  
 </html>
-
-
-2. Cloudflare Worker — New Launch only
-Complete source: 1341 lines.
-const GRAPH = "https://graph.facebook.com/v26.0";
-export default {
-async fetch(request, env) {
-const url = new URL(request.url);
-const path = url.pathname;
-const method = request.method;
-const cors = {
-"Access-Control-Allow-Origin": "*",
-"Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-"Access-Control-Allow-Headers": "Content-Type, Authorization"
-};
-const json = (data, status = 200) =>
-new Response(JSON.stringify(data), {
-status,
-headers: {
-...cors,
-"Content-Type": "application/json; charset=utf-8",
-"Cache-Control": "no-store"
-}
-});
-if (method === "OPTIONS") {
-return new Response(null, { status: 204, headers: cors });
-}
-async function metaRequest(endpoint, options = {}) {
-if (!env.WHATSAPP_TOKEN) {
-throw new Error("WHATSAPP_TOKEN Secret is missing");
-}
-const headers = {
-Authorization: `Bearer ${env.WHATSAPP_TOKEN}`,
-...options.headers
-};
-if (
-options.body &&
-!(options.body instanceof FormData)
-) {
-headers["Content-Type"] = "application/json";
-}
-const response = await fetch(`${GRAPH}${endpoint}`, {
-...options,
-headers
-});
-const data = await response.json().catch(() => ({}));
-if (!response.ok) {
-const metaError = data.error || {};
-const codeText = metaError.code ? ` (Meta code ${metaError.code}` +
-(metaError.error_subcode ? `, subcode ${metaError.error_subcode}` : "") + ")" : "";
-const error = new Error(
-`${metaError.message || `Meta API error ${response.status}`}${codeText}`
-);
-error.meta = metaError;
-error.status = response.status;
-throw error;
-}
-return data;
-}
-const metaGet = endpoint => metaRequest(endpoint);
-const metaPost = (endpoint, payload) =>
-metaRequest(endpoint, {
-method: "POST",
-body: JSON.stringify(payload)
-});
-function getWabaIds() {
-return [...new Set([
-env.WABA_ID,
-env.SECOND_WABA_ID,
-env.THIRD_WABA_ID
-].filter(Boolean).map(String))];
-}
-async function getNumbersForWaba(wabaId) {
-const data = await metaGet(
-`/${wabaId}/phone_numbers?fields=id,display_phone_number,verified_name,quality_rating,code_verification_status`
-);
-return (data.data || []).map(p => ({
-id: String(p.id),
-phoneNumberId: String(p.id),
-displayPhoneNumber: p.display_phone_number || "",
-verifiedName: p.verified_name || "",
-qualityRating: p.quality_rating || "UNKNOWN",
-status: p.code_verification_status || "UNKNOWN",
-wabaId: String(wabaId)
-}));
-}
-async function getTemplatesForWaba(wabaId) {
-const data = await metaGet(
-`/${wabaId}/message_templates?limit=100`
-);
-return (data.data || []).map(t => ({
-id: t.id,
-name: t.name,
-status: t.status,
-category: t.category,
-language: t.language,
-components: t.components || [],
-parameter_format: t.parameter_format || "POSITIONAL",
-wabaId: String(wabaId)
-}));
-}
-async function findNumber(phoneNumberId) {
-for (const wabaId of getWabaIds()) {
-try {
-const numbers = await getNumbersForWaba(wabaId);
-const found = numbers.find(
-n => n.phoneNumberId === String(phoneNumberId)
-);
-if (found) return found;
-} catch (error) {
-console.error("Phone lookup failed", error.message);
-}
-}
-return null;
-}
-async function getTemplateForSend(
-templateName,
-language,
-phoneNumberId
-) {
-const numberInfo = await findNumber(phoneNumberId);
-const wabaIds = numberInfo?.wabaId
-? [numberInfo.wabaId]
-: getWabaIds();
-for (const wabaId of wabaIds) {
-const templates = await getTemplatesForWaba(wabaId);
-const matches = templates.filter(
-t => t.name === templateName && t.status === "APPROVED"
-);
-if (language) {
-const exact = matches.find(
-t => t.language === language
-);
-if (exact) return exact;
-}
-if (matches.length === 1) return matches[0];
-if (matches.length > 1) {
-const english = matches.find(t => t.language === "en") ||
-matches.find(t => t.language === "en_US");
-if (english) return english;
-}
-}
-return null;
-}
-async function getContactName(phone) {
-if (!env.DB) return "";
-try {
-const row = await env.DB.prepare(`
-SELECT name FROM messages
-WHERE wa_id = ?
-AND name IS NOT NULL
-AND name != ''
-AND name != wa_id
-ORDER BY created_at DESC
-LIMIT 1
-`).bind(String(phone)).first();
-return row?.name || "";
-} catch {
-return "";
-}
-}
-async function saveOutgoing({
-to,
-text,
-messageId = null,
-name = "",
-status = "accepted",
-errorDetails = null,
-messagePayload = null
-}) {
-if (!env.DB) return;
-const contactName = name ||
-await getContactName(to) ||
-String(to);
-const now = new Date().toISOString();
-await env.DB.prepare(`
-INSERT INTO messages
-(wa_id, name, message, direction, message_id,
-timestamp, created_at, status, status_timestamp,
-error_details, message_payload)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`).bind(
-String(to),
-contactName,
-String(text || ""),
-"outgoing",
-messageId ? String(messageId) : null,
-now,
-now,
-status,
-now,
-errorDetails ? JSON.stringify(errorDetails) : null,
-messagePayload ? JSON.stringify(messagePayload) : null
-).run();
-}
-async function metaSend({ phoneNumberId, to, payload, displayText }) {
-try {
-return await metaPost(`/${phoneNumberId}/messages`, payload);
-} catch (error) {
-const e = error.meta || {};
-const code = Number(e.code || 0);
-const details = {
-message: error.message,
-code: e.code || null,
-error_subcode: e.error_subcode || null,
-type: e.type || null,
-http_status: error.status || null,
-fbtrace_id: e.fbtrace_id || null,
-rateLimited: code === 130429,
-undeliverable: code === 131026,
-meta_error: e
-};
-try { await saveOutgoing({ to, text: displayText, messageId: null, status: "failed", errorDetails: details }); }
-catch (dbError) { console.error("Could not save failed outgoing message:", dbError.message); }
-error.rateLimited = code === 130429;
-error.undeliverable = code === 131026;
-error.details = details;
-throw error;
-}
-}
-function renderTemplateBody(template, variables) {
-const body = (template.components || []).find(
-c => String(c.type).toUpperCase() === "BODY"
-);
-const text = body?.text ||
-`Template: ${template.name}`;
-return text.replace(
-/\{\{\s*(\d+)\s*\}\}/g,
-(match, number) => {
-const value = variables[Number(number) - 1];
-return value === undefined ? match : String(value);
-}
-);
-}
-function requiredBodyVariables(template) {
-const body = (template.components || []).find(
-c => String(c.type).toUpperCase() === "BODY"
-);
-const matches = [
-...String(body?.text || "").matchAll(/\{\{\s*(\d+)\s*\}\}/g)
-];
-return matches.reduce(
-(max, match) => Math.max(max, Number(match[1])),
-0
-);
-}
-try {
-if (path === "/health" && method === "GET") {
-return json({
-success: true,
-project: "New Launch",
-api: "active",
-graphApiVersion: "v26.0",
-configuredWabas: getWabaIds().length,
-databaseConfigured: Boolean(env.DB),
-webhookConfigured: Boolean(env.WEBHOOK_VERIFY_TOKEN),
-endpoints: [
-"/health",
-"/phone-numbers",
-"/templates",
-"/messages",
-"/send-template",
-"/send",
-"/send-media",
-"/reports",
-"/webhook",
-"/carousel/upload",
-"/carousel/media-upload",
-"/carousel/create-template",
-"/carousel/send"
-]
-});
-}
-if (path === "/phone-numbers" && method === "GET") {
-const allNumbers = [];
-const errors = [];
-for (const wabaId of getWabaIds()) {
-try {
-allNumbers.push(
-...await getNumbersForWaba(wabaId)
-);
-} catch (error) {
-errors.push({
-wabaId,
-error: error.message
-});
-}
-}
-if (!allNumbers.length && errors.length) {
-return json({
-success: false,
-error: errors[0].error,
-details: errors
-});
-}
-return json({
-success: true,
-data: allNumbers,
-phoneNumbers: allNumbers,
-count: allNumbers.length,
-errors
-});
-}
-if (path === "/templates" && method === "GET") {
-const allTemplates = [];
-const errors = [];
-for (const wabaId of getWabaIds()) {
-try {
-allTemplates.push(
-...await getTemplatesForWaba(wabaId)
-);
-} catch (error) {
-errors.push({
-wabaId,
-error: error.message
-});
-}
-}
-if (!allTemplates.length && errors.length) {
-return json({
-success: false,
-error: errors[0].error,
-details: errors
-});
-}
-return json({
-success: true,
-data: allTemplates,
-templates: allTemplates,
-count: allTemplates.length,
-errors
-});
-}
-if (path === "/messages" && method === "GET") {
-if (!env.DB) {
-return json({
-success: false,
-error: "Cloudflare D1 database binding DB is missing"
-}, 500);
-}
-const limit = Math.min(
-Math.max(Number(url.searchParams.get("limit") || 500), 1),
-1000
-);
-const offset = Math.max(
-Number(url.searchParams.get("offset") || 0),
-0
-);
-const phone = url.searchParams.get("phone");
-const direction = url.searchParams.get("direction");
-let query = `
-SELECT wa_id, name, message, direction, message_id,
-timestamp, created_at, status, status_timestamp,
-error_details, message_payload
-FROM messages
-`;
-const conditions = [];
-const bindings = [];
-if (phone) {
-conditions.push("wa_id = ?");
-bindings.push(String(phone));
-}
-if (direction) {
-conditions.push("direction = ?");
-bindings.push(String(direction));
-}
-if (conditions.length) {
-query += " WHERE " + conditions.join(" AND ");
-}
-query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
-bindings.push(limit, offset);
-const result = await env.DB.prepare(query)
-.bind(...bindings)
-.all();
-const rows = result.results || [];
-return json({
-success: true,
-data: rows,
-messages: rows,
-count: rows.length,
-limit,
-offset
-});
-}
-// Carousel sample-image upload for Meta template review.
-// Requires Cloudflare Worker secret META_APP_ID in addition to WHATSAPP_TOKEN.
-if (path === "/carousel/upload" && method === "POST") {
-if (!env.META_APP_ID) {
-return json({
-success: false,
-error: "META_APP_ID Worker Secret is missing. Add your Meta App ID in Cloudflare Worker Settings > Variables and Secrets."
-}, 500);
-}
-const form = await request.formData();
-const file = form.get("file");
-if (!file || typeof file.arrayBuffer !== "function" || !file.size) {
-return json({ success: false, error: "Upload one JPG or PNG image using form field 'file'." }, 400);
-}
-const filename = String(file.name || "carousel-card.jpg");
-let mime = String(file.type || "").toLowerCase();
-if (!mime) {
-if (/\.png$/i.test(filename)) mime = "image/png";
-else if (/\.jpe?g$/i.test(filename)) mime = "image/jpeg";
-}
-if (!["image/jpeg", "image/png"].includes(mime)) {
-return json({ success: false, error: "Carousel template sample images must be JPG or PNG." }, 400);
-}
-if (file.size > 5 * 1024 * 1024) {
-return json({ success: false, error: "Image must be 5 MB or smaller." }, 400);
-}
-const sessionUrl = new URL(`/${env.META_APP_ID}/uploads`, GRAPH);
-sessionUrl.searchParams.set("file_name", filename);
-sessionUrl.searchParams.set("file_length", String(file.size));
-sessionUrl.searchParams.set("file_type", mime);
-const sessionResponse = await fetch(sessionUrl.toString(), {
-method: "POST",
-headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` }
-});
-const sessionData = await sessionResponse.json().catch(() => ({}));
-if (!sessionResponse.ok || !sessionData.id) {
-return json({
-success: false,
-step: "create_upload_session",
-error: sessionData.error?.message || "Meta could not create an upload session.",
-details: sessionData.error || sessionData
-}, sessionResponse.status || 502);
-}
-const uploadResponse = await fetch(`${GRAPH}/${sessionData.id}`, {
-method: "POST",
-headers: {
-Authorization: `OAuth ${env.WHATSAPP_TOKEN}`,
-"file_offset": "0",
-"Content-Type": "application/octet-stream"
-},
-body: await file.arrayBuffer()
-});
-const uploadData = await uploadResponse.json().catch(() => ({}));
-if (!uploadResponse.ok || !uploadData.h) {
-return json({
-success: false,
-step: "upload_sample_image",
-error: uploadData.error?.message || "Meta did not return an image header handle.",
-details: uploadData.error || uploadData
-}, uploadResponse.status || 502);
-}
-return json({
-success: true,
-message: "Meta template sample image uploaded successfully.",
-headerHandle: uploadData.h,
-fileName: filename,
-mimeType: mime
-});
-}
-// Create a 4-card IMAGE carousel Marketing template for the selected WABA.
-if (path === "/carousel/create-template" && method === "POST") {
-const body = await request.json().catch(() => ({}));
-const cards = Array.isArray(body.cards) ? body.cards : [];
-let templateName = String(body.name || `ak_properties_carousel_${cards.length}_cards`).trim().toLowerCase();
-const language = String(body.language || "en_US").trim();
-const wabaId = String(body.wabaId || env.WABA_ID || "").trim();
-const mainBody = String(body.bodyText || "Explore our latest residential projects. Swipe to view project details.").trim();
-if (!/^[a-z0-9_]{1,512}$/.test(templateName)) return json({ success: false, error: "Invalid template name." }, 400);
-if (!wabaId) return json({ success: false, error: "WABA ID is missing." }, 400);
-// Meta does not allow a second template with the same name and language.
-// If the requested name already exists on this WABA, create a unique name.
-const existingTemplates = await getTemplatesForWaba(wabaId);
-const duplicateName = existingTemplates.some(t =>
-String(t.name || "").toLowerCase() === templateName &&
-String(t.language || "").toLowerCase() === language.toLowerCase()
-);
-if (duplicateName) {
-const suffix = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
-templateName = `${templateName}_${suffix}`;
-}
-if (cards.length < 2 || cards.length > 10) return json({ success: false, error: "Carousel must contain between 2 and 10 cards." }, 400);
-if (!mainBody || mainBody.length > 1024) return json({ success: false, error: "Main body text is required and must be 1024 characters or fewer." }, 400);
-const normalizedCards = [];
-for (let i = 0; i < cards.length; i++) {
-const card = cards[i] || {};
-const headerHandle = String(card.headerHandle || "").trim();
-const cardText = String(card.bodyText || "").trim();
-if (!headerHandle || !headerHandle.includes(":")) return json({ success: false, error: `Card ${i + 1}: valid Meta headerHandle from /carousel/upload is required.` }, 400);
-if (!cardText || cardText.length > 160) return json({ success: false, error: `Card ${i + 1}: card body text is required and must be 160 characters or fewer.` }, 400);
-normalizedCards.push({
-components: [
-{ type: "HEADER", format: "IMAGE", example: { header_handle: [headerHandle] } },
-{
-type: "BODY",
-text: cardText,
-// Meta requires sample BODY text for each carousel card.
-// Use a sample value for every numbered placeholder; for
-// static card text, use the supplied text as the example.
-example: {
-body_text: [[
-...Array.from(
-{ length: Math.max(1, ...[...cardText.matchAll(/\{\{(\d+)\}\}/g)].map(match => Number(match[1]))) },
-(_, index) => `Example ${index + 1}`
-)
-]]
-}
-},
-{ type: "BUTTONS", buttons: [
-{ type: "QUICK_REPLY", text: "View Details" },
-{ type: "QUICK_REPLY", text: "Stop" }
-] }
-]
-});
-}
-// Meta requires an example object on the top-level BODY component
-// for carousel template creation. Build sample values for every {{n}}
-// placeholder. For a BODY without placeholders, include one neutral
-// sample value so the required example field is still present.
-const mainBodyVariableNumbers = [...mainBody.matchAll(/\{\{(\d+)\}\}/g)]
-.map(match => Number(match[1]));
-const mainBodyVariableCount = mainBodyVariableNumbers.length
-? Math.max(...mainBodyVariableNumbers)
-: 0;
-const mainBodyExampleValues = mainBodyVariableCount > 0
-? Array.from({ length: mainBodyVariableCount }, (_, index) => `Example ${index + 1}`)
-: ["Sample"];
-const mainBodyComponent = {
-type: "BODY",
-text: mainBody,
-example: { body_text: [mainBodyExampleValues] }
-};
-const templatePayload = {
-name: templateName,
-language,
-category: "MARKETING",
-allow_category_change: true,
-components: [
-mainBodyComponent,
-{ type: "CAROUSEL", cards: normalizedCards }
-]
-};
-console.log("Carousel template submit:", JSON.stringify({
-templateName,
-language,
-wabaId,
-cardCount: normalizedCards.length,
-cardButtonLabels: normalizedCards.map(card =>
-(card.components.find(component => component.type === "BUTTONS")?.buttons || []).map(button => button.text)
-)
-}));
-const created = await metaPost(`/${wabaId}/message_templates`, templatePayload);
-return json({
-success: true,
-message: `${normalizedCards.length}-card carousel template submitted to Meta for review.`,
-templateId: created.id || null,
-status: created.status || "PENDING",
-category: created.category || "MARKETING",
-templateName,
-language,
-wabaId,
-cardCount: normalizedCards.length
-});
-}
-// Upload one carousel image as WhatsApp media and return the media ID for /carousel/send.
-if (path === "/carousel/media-upload" && method === "POST") {
-const contentType = request.headers.get("content-type") || "";
-if (!contentType.includes("multipart/form-data")) {
-return json({ success: false, error: "Use multipart/form-data with file and phoneNumberId." }, 400);
-}
-const form = await request.formData();
-const file = form.get("file");
-const phoneNumberId = String(
-form.get("phoneNumberId") ||
-form.get("phone_number_id") ||
-env.PHONE_NUMBER_ID ||
-""
-).trim();
-if (!phoneNumberId) {
-return json({ success: false, error: "PHONE_NUMBER_ID is missing." }, 400);
-}
-if (!file || typeof file.arrayBuffer !== "function" || !file.size) {
-return json({ success: false, error: "Select one JPG or PNG image." }, 400);
-}
-const filename = String(file.name || "carousel-card.jpg");
-let mime = String(file.type || "").toLowerCase();
-if (!mime) {
-if (/\.png$/i.test(filename)) mime = "image/png";
-else if (/\.jpe?g$/i.test(filename)) mime = "image/jpeg";
-}
-if (!["image/jpeg", "image/png"].includes(mime)) {
-return json({ success: false, error: "Carousel media must be JPG or PNG." }, 400);
-}
-if (file.size > 15 * 1024 * 1024) {
-return json({ success: false, error: "Image must be 15 MB or smaller." }, 400);
-}
-const uploadForm = new FormData();
-uploadForm.append("messaging_product", "whatsapp");
-uploadForm.append("file", file, filename);
-uploadForm.append("type", mime);
-const uploaded = await metaRequest(`/${phoneNumberId}/media`, {
-method: "POST",
-body: uploadForm
-});
-if (!uploaded.id) {
-throw new Error("Meta did not return a carousel media ID.");
-}
-return json({
-success: true,
-message: "Carousel image uploaded as WhatsApp media.",
-mediaId: String(uploaded.id),
-phoneNumberId,
-fileName: filename,
-mimeType: mime
-});
-}
-// Send an approved 2-to-10-card carousel template. The selected approved template must match the uploaded media count.
-if (path === "/carousel/send" && method === "POST") {
-const body = await request.json().catch(() => ({}));
-const to = String(body.to || body.phone || "").replace(/\D/g, "");
-const templateName = String(body.templateName || "ak_properties_four_project_carousel").trim();
-const language = String(body.language || "en_US").trim();
-const phoneNumberId = String(body.phoneNumberId || body.phone_number_id || env.PHONE_NUMBER_ID || "").trim();
-const mediaIds = Array.isArray(body.mediaIds) ? body.mediaIds.map(v => String(v || "").trim()) : [];
-const buttonPayloads = Array.isArray(body.buttonPayloads) ? body.buttonPayloads : [];
-if (!to || to.length < 10 || to.length > 15) return json({ success: false, error: "Valid recipient phone number is required." }, 400);
-if (!phoneNumberId) return json({ success: false, error: "PHONE_NUMBER_ID is missing." }, 400);
-if (mediaIds.length < 2 || mediaIds.length > 10 || mediaIds.some(id => !id)) return json({ success: false, error: "Provide between 2 and 10 valid WhatsApp media IDs in mediaIds." }, 400);
-const templateInfo = await getTemplateForSend(templateName, language, phoneNumberId);
-if (!templateInfo) return json({ success: false, error: `Approved template '${templateName}' was not found for the selected WhatsApp phone number.` }, 400);
-const carousel = (templateInfo.components || []).find(c => String(c.type || "").toUpperCase() === "CAROUSEL");
-if (!carousel || !Array.isArray(carousel.cards)) return json({ success: false, error: "The selected approved template is not a carousel template." }, 400);
-if (carousel.cards.length !== mediaIds.length) return json({ success: false, error: `Selected template has ${carousel.cards.length} cards, but ${mediaIds.length} images were uploaded. Select the matching approved carousel template.` }, 400);
-const cards = mediaIds.map((mediaId, index) => {
-const configured = buttonPayloads[index];
-const viewPayload = configured && typeof configured === "object"
-? String(configured.viewDetails || `carousel_view_details_${index + 1}`)
-: String(configured || `carousel_view_details_${index + 1}`);
-const stopPayload = configured && typeof configured === "object"
-? String(configured.stop || `carousel_stop_${index + 1}`)
-: `carousel_stop_${index + 1}`;
-return {
-card_index: index,
-components: [
-{ type: "header", parameters: [{ type: "image", image: { id: mediaId } }] },
-{
-type: "button",
-sub_type: "quick_reply",
-index: "0",
-parameters: [{ type: "payload", payload: viewPayload }]
-},
-{
-type: "button",
-sub_type: "quick_reply",
-index: "1",
-parameters: [{ type: "payload", payload: stopPayload }]
-}
-]
-};
-});
-const payload = {
-messaging_product: "whatsapp",
-recipient_type: "individual",
-to,
-type: "template",
-template: {
-name: templateName,
-language: { code: templateInfo.language || language },
-components: [{ type: "carousel", cards }]
-}
-};
-const result = await metaSend({ phoneNumberId, to, payload, displayText: `[Carousel: ${templateName}] ${mediaIds.length} cards` });
-const messageId = result.messages?.[0]?.id || "";
-if (messageId) {
-try {
-await saveOutgoing({
-to,
-text: `[${mediaIds.length}-card Carousel: ${templateName}]`,
-messageId,
-status: "accepted",
-messagePayload: { kind: "carousel", templateName, language: templateInfo.language || language, mediaIds }
-});
-} catch (error) {
-console.error("Could not save outgoing carousel:", error.message);
-}
-}
-return json({ success: true, message: `${mediaIds.length}-card carousel message accepted by Meta.`, messageId, to, templateName, cardCount: mediaIds.length, data: result });
-}
-if (path === "/send-template" && method === "POST") {
-const body = await request.json().catch(() => ({}));
-const to = String(
-body.to || body.phone || ""
-).replace(/\D/g, "");
-const templateName = String(
-body.templateName || body.template_name || ""
-).trim();
-const requestedLanguage = String(
-body.language || ""
-).trim();
-const variables = Array.isArray(body.variables)
-? body.variables.map(value => String(value ?? ""))
-: [];
-const phoneNumberId = String(
-body.phoneNumberId ||
-body.phone_number_id ||
-env.PHONE_NUMBER_ID ||
-""
-).trim();
-if (!to || to.length < 10 || to.length > 15) {
-return json({
-success: false,
-error: "Valid recipient phone number is required"
-}, 400);
-}
-if (!templateName) {
-return json({
-success: false,
-error: "Template name is required"
-}, 400);
-}
-if (!phoneNumberId) {
-return json({
-success: false,
-error: "PHONE_NUMBER_ID is missing"
-}, 400);
-}
-const templateInfo = await getTemplateForSend(
-templateName,
-requestedLanguage,
-phoneNumberId
-);
-if (!templateInfo) {
-return json({
-success: false,
-error: `Approved template '${templateName}' was not found for this WhatsApp account. Check the selected phone number and template language.`
-}, 400);
-}
-const needed = requiredBodyVariables(templateInfo);
-if (variables.length !== needed) {
-return json({
-success: false,
-error: `Template '${templateName}' requires ${needed} body variables, but dashboard sent ${variables.length}. Fill exactly ${needed} variables.`,
-templateName,
-language: templateInfo.language,
-requiredVariables: needed,
-receivedVariables: variables.length
-}, 400);
-}
-const components = [];
-const header = (templateInfo.components || []).find(
-c => String(c.type).toUpperCase() === "HEADER"
-);
-if (header && String(header.format).toUpperCase() === "IMAGE") {
-const imageUrl = String(
-body.headerImageUrl ||
-body.header_image_url ||
-body.imageUrl ||
-body.image_url ||
-body.imageHeaderUrl ||
-body.mediaUrl ||
-""
-).trim();
-if (!imageUrl || !/^https:\/\/\S+$/i.test(imageUrl)) {
-return json({
-success: false,
-error: "This template requires an IMAGE header. Provide a valid public HTTPS image URL in the dashboard IMAGE header field."
-}, 400);
-}
-components.push({
-type: "header",
-parameters: [
-{
-type: "image",
-image: {
-link: imageUrl
-}
-}
-]
-});
-}
-if (needed > 0) {
-components.push({
-type: "body",
-parameters: variables.map(text => ({
-type: "text",
-text
-}))
-});
-}
-const payload = {
-messaging_product: "whatsapp",
-recipient_type: "individual",
-to,
-type: "template",
-template: {
-name: templateName,
-language: {
-code: templateInfo.language
-},
-components
-}
-};
-const result = await metaSend({ phoneNumberId, to, payload, displayText: `[Template: ${templateName}] ${variables.join(" | ")}` });
-const messageId = result.messages?.[0]?.id || "";
-let displayText = renderTemplateBody(
-templateInfo,
-variables
-);
-if (String(header?.format || "").toUpperCase() === "IMAGE") {
-displayText = "[Image Header]\n" + displayText;
-}
-if (messageId) {
-try {
-await saveOutgoing({
-to,
-text: displayText,
-messageId,
-status: "accepted",
-messagePayload: {
-kind: "template",
-templateName,
-language: templateInfo.language,
-variables,
-headerImageUrl: header && String(header.format).toUpperCase() === "IMAGE"
-? String(body.headerImageUrl || body.header_image_url || body.imageUrl || body.image_url || body.imageHeaderUrl || body.mediaUrl || "").trim()
-: null,
-templateComponents: templateInfo.components || [],
-sentComponents: components
-}
-});
-} catch (error) {
-console.error(
-"Could not save outgoing template:",
-error.message
-);
-}
-}
-return json({
-success: true,
-message: "Template message accepted by Meta",
-messageId,
-to,
-templateName,
-language: templateInfo.language,
-displayText,
-data: result
-});
-}
-if (path === "/send" && method === "POST") {
-const body = await request.json().catch(() => ({}));
-const to = String(
-body.to || body.phone || ""
-).replace(/\D/g, "");
-const message = String(
-body.message || body.text || ""
-);
-const phoneNumberId = String(
-body.phoneNumberId ||
-body.phone_number_id ||
-env.PHONE_NUMBER_ID ||
-""
-).trim();
-if (!to || to.length < 10 || to.length > 15) {
-return json({
-success: false,
-error: "Valid recipient phone number is required"
-}, 400);
-}
-if (!message.trim()) {
-return json({
-success: false,
-error: "Message text is required"
-}, 400);
-}
-if (!phoneNumberId) {
-return json({
-success: false,
-error: "PHONE_NUMBER_ID is missing"
-}, 400);
-}
-const result = await metaSend({ phoneNumberId, to, displayText: message, payload: { messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: true, body: message } } });
-const messageId = result.messages?.[0]?.id || "";
-if (messageId) {
-try {
-await saveOutgoing({
-to,
-text: message,
-messageId,
-status: "accepted"
-});
-} catch (error) {
-console.error(
-"Could not save outgoing text:",
-error.message
-);
-}
-}
-return json({
-success: true,
-message: "Text message accepted by Meta",
-messageId,
-to,
-data: result
-});
-}
-if (path === "/send-media" && method === "POST") {
-const contentType = request.headers.get("content-type") || "";
-let body = {};
-let file = null;
-if (contentType.includes("multipart/form-data")) {
-const form = await request.formData();
-body.to = form.get("to") || form.get("phone") || "";
-body.phoneNumberId =
-form.get("phoneNumberId") ||
-form.get("phone_number_id") ||
-"";
-body.caption = form.get("caption") || "";
-const uploaded = form.get("file");
-if (
-uploaded &&
-typeof uploaded === "object" &&
-typeof uploaded.arrayBuffer === "function" &&
-uploaded.size > 0
-) {
-file = uploaded;
-}
-} else {
-body = await request.json().catch(() => ({}));
-}
-const to = String(
-body.to || body.phone || ""
-).replace(/\D/g, "");
-const phoneNumberId = String(
-body.phoneNumberId ||
-body.phone_number_id ||
-env.PHONE_NUMBER_ID ||
-""
-).trim();
-const caption = String(
-body.caption || body.message || ""
-);
-if (!to || to.length < 10 || to.length > 15) {
-return json({
-success: false,
-error: "Valid recipient phone number is required",
-receivedRecipient: Boolean(body.to || body.phone)
-}, 400);
-}
-if (!phoneNumberId) {
-return json({
-success: false,
-error: "PHONE_NUMBER_ID is missing"
-}, 400);
-}
-let mediaType = "";
-let media = {};
-if (file) {
-const filename = String(file.name || "attachment");
-let mime = String(file.type || "").toLowerCase();
-// Some browsers provide an empty file.type; infer supported MIME from extension.
-if (!mime) {
-if (/\.pdf$/i.test(filename)) mime = "application/pdf";
-else if (/\.png$/i.test(filename)) mime = "image/png";
-else if (/\.webp$/i.test(filename)) mime = "image/webp";
-else if (/\.(jpe?g)$/i.test(filename)) mime = "image/jpeg";
-}
-if (file.size > 15 * 1024 * 1024) {
-return json({
-success: false,
-error: "File size must be 15 MB or less"
-}, 400);
-}
-if (
-mime === "application/pdf" ||
-/\.pdf$/i.test(filename)
-) {
-mediaType = "document";
-} else if (
-["image/jpeg", "image/png", "image/webp"].includes(mime)
-) {
-mediaType = "image";
-} else {
-return json({
-success: false,
-error: "Supported files: JPG, PNG, WEBP and PDF"
-}, 400);
-}
-const uploadForm = new FormData();
-uploadForm.append("messaging_product", "whatsapp");
-uploadForm.append("file", file, filename);
-uploadForm.append("type", mime);
-const uploadedMedia = await metaRequest(
-`/${phoneNumberId}/media`,
-{
-method: "POST",
-body: uploadForm
-}
-);
-if (!uploadedMedia.id) {
-throw new Error("Meta did not return a media ID");
-}
-media = { id: uploadedMedia.id };
-if (caption) {
-media.caption = caption;
-}
-if (mediaType === "document") {
-media.filename = filename;
-}
-} else {
-const mediaUrl = String(
-body.mediaUrl ||
-body.media_url ||
-body.url ||
-""
-).trim();
-mediaType = String(
-body.mediaType ||
-body.media_type ||
-body.type ||
-"image"
-).toLowerCase().trim();
-if (!mediaUrl || !/^https:\/\/\S+$/i.test(mediaUrl)) {
-return json({
-success: false,
-error: "A valid HTTPS media URL is required"
-}, 400);
-}
-if (!["image", "video", "document"].includes(mediaType)) {
-return json({
-success: false,
-error: "Supported media types: image, video, document"
-}, 400);
-}
-media = { link: mediaUrl };
-if (caption) media.caption = caption;
-}
-const result = await metaSend({ phoneNumberId, to, displayText: `[${mediaType.toUpperCase()}] ${caption || (file ? file.name : "")}`, payload: { messaging_product: "whatsapp", recipient_type: "individual", to, type: mediaType, [mediaType]: media } });
-const messageId = result.messages?.[0]?.id || "";
-if (messageId) {
-try {
-await saveOutgoing({
-to,
-text: `[${mediaType.toUpperCase()}] ${caption || (file ? file.name : "")}`,
-messageId,
-status: "accepted",
-messagePayload: {
-kind: "media",
-mediaType,
-mediaUrl: media.link || null,
-mediaId: media.id || null,
-fileName: file?.name || filename || null,
-caption: caption || ""
-}
-});
-} catch (error) {
-console.error(
-"Could not save outgoing media:",
-error.message
-);
-}
-}
-return json({
-success: true,
-message: "Media message accepted by Meta",
-messageId,
-to,
-mediaType,
-data: result
-});
-}
-if (path === "/reports" && method === "GET") {
-if (!env.DB) {
-return json({
-success: false,
-error: "Cloudflare D1 database binding DB is missing"
-}, 500);
-}
-const totals = await env.DB.prepare(`
-SELECT
-COUNT(*) AS totalMessages,
-SUM(CASE WHEN direction = 'outgoing' THEN 1 ELSE 0 END) AS outgoing,
-SUM(CASE WHEN direction = 'incoming' THEN 1 ELSE 0 END) AS incoming,
-SUM(CASE WHEN status = 'accepted' THEN 1 ELSE 0 END) AS accepted,
-SUM(CASE WHEN status = 'sent' THEN 1 ELSE 0 END) AS sent,
-SUM(CASE WHEN direction = 'outgoing' AND status IN ('accepted', 'sent') THEN 1 ELSE 0 END) AS pendingDelivery,
-SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
-SUM(CASE WHEN status = 'read' THEN 1 ELSE 0 END) AS readCount,
-SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed
-FROM messages
-`).first();
-const daily = await env.DB.prepare(`
-SELECT
-substr(created_at, 1, 10) AS date,
-COUNT(*) AS total,
-SUM(CASE WHEN direction = 'outgoing' THEN 1 ELSE 0 END) AS outgoing,
-SUM(CASE WHEN direction = 'incoming' THEN 1 ELSE 0 END) AS incoming,
-SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
-SUM(CASE WHEN status = 'read' THEN 1 ELSE 0 END) AS readCount,
-SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed
-FROM messages
-GROUP BY substr(created_at, 1, 10)
-ORDER BY date DESC
-`).all();
-return json({
-success: true,
-totals: totals || {},
-daily: daily.results || []
-});
-}
-if (path === "/webhook" && method === "GET") {
-const mode = url.searchParams.get("hub.mode");
-const token = url.searchParams.get("hub.verify_token");
-const challenge = url.searchParams.get("hub.challenge");
-if (
-mode === "subscribe" &&
-env.WEBHOOK_VERIFY_TOKEN &&
-token === env.WEBHOOK_VERIFY_TOKEN
-) {
-return new Response(challenge || "", {
-status: 200,
-headers: {
-...cors,
-"Content-Type": "text/plain"
-}
-});
-}
-return json({
-success: false,
-error: "Webhook verification failed"
-}, 403);
-}
-if (path === "/webhook" && method === "POST") {
-const payload = await request.json().catch(() => ({}));
-const SECOND_LAUNCH_PHONE_NUMBER_ID = "1398529540007191";
-const SECOND_LAUNCH_WEBHOOK_URL =
-"https://ak-properties-new-launch-2.amolkolekar100000.workers.dev/webhook";
-// Log every received phone_number_id so routing can be verified from Cloudflare Logs.
-const receivedPhoneNumberIds = [];
-for (const entry of payload.entry || []) {
-for (const change of entry.changes || []) {
-const id = String(change.value?.metadata?.phone_number_id || "").trim();
-if (id && !receivedPhoneNumberIds.includes(id)) receivedPhoneNumberIds.push(id);
-}
-}
-console.log("WEBHOOK PHONE NUMBER IDS", JSON.stringify({
-receivedPhoneNumberIds,
-secondLaunchExpectedPhoneNumberId: SECOND_LAUNCH_PHONE_NUMBER_ID,
-entryCount: (payload.entry || []).length
-}));
-const secondLaunchEntries = [];
-const firstLaunchEntries = [];
-for (const entry of payload.entry || []) {
-const secondChanges = [];
-const firstChanges = [];
-for (const change of entry.changes || []) {
-const id = String(change.value?.metadata?.phone_number_id || "").trim();
-if (id === SECOND_LAUNCH_PHONE_NUMBER_ID) secondChanges.push(change);
-else firstChanges.push(change);
-}
-if (secondChanges.length) {
-secondLaunchEntries.push({ ...entry, changes: secondChanges });
-}
-if (firstChanges.length) {
-firstLaunchEntries.push({ ...entry, changes: firstChanges });
-}
-}
-if (secondLaunchEntries.length) {
-try {
-const forwardResponse = await fetch(SECOND_LAUNCH_WEBHOOK_URL, {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-object: payload.object,
-entry: secondLaunchEntries
-})
-});
-const forwardBody = await forwardResponse.text().catch(() => "");
-console.log("2nd New Launch webhook forward result", JSON.stringify({
-url: SECOND_LAUNCH_WEBHOOK_URL,
-status: forwardResponse.status,
-ok: forwardResponse.ok,
-response: forwardBody.slice(0, 500)
-}));
-if (!forwardResponse.ok) {
-return json({
-success: false,
-error: "Could not forward 2nd New Launch webhook",
-status: forwardResponse.status
-}, 502);
-}
-} catch (error) {
-console.error("2nd New Launch webhook forward exception", error?.message || String(error));
-return json({
-success: false,
-error: "Could not forward 2nd New Launch webhook"
-}, 502);
-}
-} else {
-console.log("2nd New Launch webhook forward skipped", JSON.stringify({
-expectedPhoneNumberId: SECOND_LAUNCH_PHONE_NUMBER_ID,
-receivedPhoneNumberIds
-}));
-}
-// Only process non-2nd-launch changes in this Main/New Launch Worker.
-// Events for the second account are deliberately excluded from this Worker’s D1 writes.
-payload.entry = firstLaunchEntries;
-for (const entry of payload.entry || []) {
-for (const change of entry.changes || []) {
-const value = change.value || {};
-const contactNames = new Map(
-(value.contacts || []).map(contact => [
-String(contact.wa_id || ""),
-String(contact.profile?.name || "")
-])
-);
-for (const message of value.messages || []) {
-if (!env.DB) continue;
-const waId = String(message.from || "");
-const contactName = contactNames.get(waId) || waId;
-let messageText = "";
-if (message.type === "text") {
-messageText = message.text?.body || "";
-} else if (message.type === "button") {
-messageText = message.button?.text ||
-message.button?.payload ||
-"[Button reply]";
-} else if (message.type === "interactive") {
-messageText =
-message.interactive?.button_reply?.title ||
-message.interactive?.list_reply?.title ||
-"[Interactive reply]";
-} else if (message.type === "image") {
-messageText = `[Image] ${message.image?.caption || ""}`.trim();
-} else if (message.type === "video") {
-messageText = `[Video] ${message.video?.caption || ""}`.trim();
-} else if (message.type === "document") {
-messageText = `[Document] ${message.document?.filename || ""}`.trim();
-} else if (
-message.type === "audio" ||
-message.type === "voice"
-) {
-messageText = "[Audio message]";
-} else if (message.type === "location") {
-messageText = `[Location] ${message.location?.latitude || ""}, ${message.location?.longitude || ""}`;
-} else {
-messageText = `[${message.type || "Unknown"} message]`;
-}
-const now = new Date().toISOString();
-try {
-await env.DB.prepare(`
-INSERT INTO messages
-(wa_id, name, message, direction, message_id,
-timestamp, created_at, status, status_timestamp,
-error_details, message_payload)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`).bind(
-waId,
-contactName,
-messageText,
-"incoming",
-String(message.id || ""),
-message.timestamp
-? new Date(Number(message.timestamp) * 1000).toISOString()
-: now,
-now,
-"received",
-now,
-null,
-JSON.stringify({ kind: "incoming", messageType: message.type || "unknown", message })
-).run();
-} catch (error) {
-console.error(
-"Could not save incoming message:",
-error.message
-);
-}
-}
-for (const statusItem of value.statuses || []) {
-if (!env.DB) continue;
-const status = String(
-statusItem.status || ""
-).toLowerCase();
-const timestamp = statusItem.timestamp
-? new Date(Number(statusItem.timestamp) * 1000).toISOString()
-: new Date().toISOString();
-try {
-await env.DB.prepare(`
-UPDATE messages
-SET status = ?, status_timestamp = ?, error_details = ?
-WHERE message_id = ?
-`).bind(
-status,
-timestamp,
-status === "failed"
-? JSON.stringify(statusItem.errors || [])
-: null,
-String(statusItem.id || "")
-).run();
-console.log("MESSAGE DELIVERY STATUS UPDATED", JSON.stringify({
-messageId: statusItem.id,
-status,
-timestamp,
-recipient: statusItem.recipient_id || "",
-errors: statusItem.errors || [],
-errorCode: statusItem.errors?.[0]?.code || null,
-errorTitle: statusItem.errors?.[0]?.title || null,
-errorMessage: statusItem.errors?.[0]?.message || null,
-errorDetails: statusItem.errors?.[0]?.error_data?.details || null
-}));
-} catch (error) {
-console.error(
-"Could not update message status:",
-error.message
-);
-}
-}
-}
-}
-return json({
-success: true,
-received: true
-});
-}
-return json({
-success: false,
-error: "Endpoint not found",
-path
-}, 404);
-} catch (error) {
-console.error(
-"Worker error:",
-error.message,
-error.meta || ""
-);
-return json({
-success: false,
-error: error.message || "Internal server error",
-rateLimited: Boolean(error.rateLimited),
-pauseCampaign: Boolean(error.rateLimited),
-undeliverable: Boolean(error.undeliverable),
-details: error.details || (error.meta ? {
-code: error.meta.code,
-error_subcode: error.meta.error_subcode,
-type: error.meta.type,
-user_title: error.meta.error_user_title,
-user_message: error.meta.error_user_msg,
-fbtrace_id: error.meta.fbtrace_id
-} : undefined)
-}, error.status || 500);
-}
-}
-};
