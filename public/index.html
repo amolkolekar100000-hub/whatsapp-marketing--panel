@@ -260,7 +260,8 @@ td, th {
  
   background: white;
  
-  border: 1px solid var(--border);
+  border: 1px solid var(--b
+order);
  
   border-radius: 10px;
  
@@ -280,8 +281,7 @@ td, th {
  
 .chat-sidebar #chatSearch {
  
- 
- width: calc(100% - 20px);
+  width: calc(100% - 20px);
  
   margin: 10px;
  
@@ -519,7 +519,8 @@ td, th {
  
   border-radius: 50%;
  
-  background: #dfe5e7;
+  backg
+round: #dfe5e7;
  
   display: flex;
  
@@ -559,7 +560,6 @@ td, th {
  
   background: white;
  
-
   color: #111b21;
  
   margin: 6px 0 10px;
@@ -658,7 +658,8 @@ td, th {
  
 .incoming2-history { flex:1; min-height:0; overflow-y:auto; padding:18px 5%; }
  
-.incoming2-detail { padding:10px 14px; background:#f0f2f5; border-bottom:1px solid #d8dfdc; color:#19332e; }
+.incoming2-detail { padding:10px 14px; background:#f0f2f5; bord
+er-bottom:1px solid #d8dfdc; color:#19332e; }
  
 .incoming2-bubble { width:fit-content; max-width:min(80%,600px); padding:9px 11px 7px; border-radius:8px; margin:6px 0 10px; background:#dbeafe; color:#1e3a8a; border:1px solid #93c5fd; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 1px 1px #00000010; }
  
@@ -670,7 +671,6 @@ td, th {
  
   .incoming2-layout { grid-template-columns:1fr; height:72vh; min-height:480px; }
  
-
   .incoming2-layout.chat-open .incoming2-list { display:none; }
  
   .incoming2-layout:not(.chat-open) .incoming2-main { display:none; }
@@ -759,7 +759,8 @@ td, th {
  
 <body>
  
-<header>
+<head
+er>
  
   <div>
  
@@ -793,8 +794,7 @@ td, th {
  
       <option value="Godrej Properties 2">Godrej Properties 2</option>
  
-      <option value="God
-rej Properties 3">Godrej Properties 3</option>
+      <option value="Godrej Properties 3">Godrej Properties 3</option>
  
       <option value="Godrej Properties 4">Godrej Properties 4</option>
  
@@ -838,9 +838,9 @@ rej Properties 3">Godrej Properties 3</option>
  
       <h2>Dashboard</h2>
  
-      <div class="status" id="connectionStatus">Checking API...</div>
+      <div class="status" id="connectionStatus">Starting Dashboard...</div>
  
-      <div class="status" id="dashStatus">Loading dashboard...</div>
+      <div class="status" id="dashStatus">Dashboard screen ready — loading live data...</div>
  
       <div class="cards">
  
@@ -869,7 +869,8 @@ rej Properties 3">Godrej Properties 3</option>
         <h3>Live Message Chart</h3>
  
         <div class="small" id="chartUpdatedAt">Dashboard auto-refresh every 1 second | History batches: 1000 every 3.5 seconds</div>
-        <div class="small" id="messageLoadStatus">Preparing message history...</div>
+        <div class="small" id="messageLoadStatus">Connecting to Worker — requesting latest 1000 messages.
+..</div>
  
         <canvas id="liveMessageChart" height="100" aria-label="Daily incoming and outgoing message chart"></canvas>
  
@@ -913,8 +914,7 @@ rej Properties 3">Godrej Properties 3</option>
  
         <select id="campaignTemplate">
  
-          <option value="">Loading te
-mplates...</option>
+          <option value="">Loading templates...</option>
  
         </select>
 
@@ -980,7 +980,8 @@ mplates...</option>
  
     <section class="view" id="inbox">
  
-      <h2>Live Chat / Inbox</h2>
+      <h2>Live Chat / Inbox</
+h2>
 
       <div class="project-scope" id="liveChatProjectScope">
  
@@ -1042,8 +1043,7 @@ mplates...</option>
 
           <div class="message-paging-controls"
  
-            style="display:flex;gap:10px;align-ite
-ms:center;justify-content:center;padding:8px 10px;flex-wrap:wrap;">
+            style="display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 10px;flex-wrap:wrap;">
 
             <span class="small" id="chatPagingInfo">
  
@@ -1115,7 +1115,8 @@ ms:center;justify-content:center;padding:8px 10px;flex-wrap:wrap;">
 
       <div class="incoming2-layout" id="incoming2Layout">
  
-        <div class="incoming2-list">
+        <div class="incoming2-list
+">
  
           <input class="incoming2-search" id="incoming2Search"
  
@@ -1189,8 +1190,7 @@ ms:center;justify-content:center;padding:8px 10px;flex-wrap:wrap;">
  
       <h2>Incoming History</h2>
 
-      <div class="status" id="inc
-omingHistoryStatus">
+      <div class="status" id="incomingHistoryStatus">
  
         Loading incoming replies and matching sent messages...
  
@@ -1262,7 +1262,8 @@ omingHistoryStatus">
  
         <input id="leadTag" type="text"
  
-          placeholder="Example: Godrej Properties">
+          placeholder="Example: Godrej Propertie
+s">
 
         <button type="button" id="saveContactButton">
  
@@ -1360,8 +1361,7 @@ omingHistoryStatus">
  
         <h3>Message History</h3>
 
-        <label for="historySearch">Searc
-h Message History</label>
+        <label for="historySearch">Search Message History</label>
  
         <input id="historySearch" type="search"
  
@@ -1435,7 +1435,8 @@ h Message History</label>
  
     <section class="view" id="templates">
  
-      <h2>WhatsApp Templates</h2>
+      <h2>WhatsAp
+p Templates</h2>
 
       <div class="notice">
  
@@ -1495,8 +1496,7 @@ h Message History</label>
  
         </button>
 
-        <div class="status" 
-id="templateStatus">
+        <div class="status" id="templateStatus">
  
           Loading templates...
  
@@ -1564,7 +1564,8 @@ id="templateStatus">
  
         <input id="workerUrl" type="url"
  
-          placeholder="https://your-worker.workers.dev">
+          placeholder="https://your-worker.
+workers.dev">
 
         <button type="button" id="saveWorkerButton">
  
@@ -1652,8 +1653,7 @@ id="templateStatus">
 
         <button type="button" id="refreshApiInfoButton">
  
-          Refresh 
-API Information
+          Refresh API Information
  
         </button>
  
@@ -1698,6 +1698,23 @@ API Information
 <script>
  
 "use strict";
+
+/* DASHBOARD STARTUP DIAGNOSTICS */
+window.addEventListener("error", function (event) {
+  const message = event && event.message ? event.message : "Unknown JavaScript error";
+  const status = document.getElementById("das
+hStatus");
+  if (status) status.textContent = "Dashboard JavaScript error: " + message;
+  const load = document.getElementById("messageLoadStatus");
+  if (load) load.textContent = "JavaScript error: " + message;
+});
+window.addEventListener("unhandledrejection", function (event) {
+  const reason = event && event.reason;
+  const message = reason && reason.message ? reason.message : String(reason || "Unknown async error");
+  const status = document.getElementById("dashStatus");
+  if (status) status.textContent = "Dashboard async error: " + message;
+});
+
 
 /* =====================================
  
@@ -1782,8 +1799,8 @@ async function fetchAllMessagePages(extraQuery = "") {
     }
     if (batch.length === 0) break;
 
-    const signature = batch.slice(0, 3).
-map(messageCacheKey).join("::") + "|" + batch.length;
+  
+  const signature = batch.slice(0, 3).map(messageCacheKey).join("::") + "|" + batch.length;
     if (seenPageSignatures.has(signature)) {
       throw new Error(`Worker offset=${offset} बदलल्यावरही तीच message batch परत देत आहे. Worker /messages pagination तपासा.`);
     }
@@ -1847,12 +1864,12 @@ async function loadNextMessageBatch() {
   try {
     const offset = nextMessageOffset;
     const data = await apiRequest(`/messages?limit=${MESSAGE_BATCH_SIZE}&offset=${offset}`);
-    const batch = Array.isArray(data.data) ? data.data : (Array.isArray(data.messages) ? data.messages : null);
+    const batch = Array.isArray(data.data) ? data.data : (Array.isArray(data.messages) ? data.messages : null)
+;
     if (!batch) throw new Error("/messages response मध्ये messages array नाही.");
     if (!batch.length || batch.length < MESSAGE_BATCH_SIZE) allMessagesLoaded = true;
     if (batch.length) {
-      allMessagesCache = mergeMessageRows(al
-lMessagesCache, batch);
+      allMessagesCache = mergeMessageRows(allMessagesCache, batch);
       messages = allMessagesCache.slice();
       nextMessageOffset = offset + batch.length;
       updateDashboardFromMessageRows(allMessagesCache);
@@ -1959,7 +1976,8 @@ function escapeHTML(value) {
  
     '"': "&quot;",
  
-    "'": "&#39;"
+   
+ "'": "&#39;"
  
   })[char]);
  
@@ -1991,7 +2009,6 @@ function getProjectWorkerUrl(project) {
 
   const projectDefaults = {
  
-
     "New Launch":
  
       "https://whatsapp-marketinf-api.amolkolekar100000.workers.dev",
@@ -2143,6 +2160,7 @@ async function apiRequest(path, options = {}, projectOverride = null) {
     error.status = response.status;
     error.step = data.step || null;
     throw error;
+
  
   }
 
@@ -2178,8 +2196,7 @@ function showPage(page) {
  
   if (page === "incoming2") loadIncoming2();
  
-  i
-f (page === "reports") refreshReports();
+  if (page === "reports") refreshReports();
  
   if (page === "incominghistory") loadIncomingHistory();
  
@@ -2304,7 +2321,8 @@ async function loadTemplates(phoneNumberId = "") {
     // In Send Message, request templates for the selected phone number's WABA only.
     const query = phoneNumberId
       ? `?phoneNumberId=${encodeURIComponent(phoneNumberId)}`
-      : "";
+  
+    : "";
     const data = await apiRequest(`/templates${query}`);
  
     templates = data.data || data.templates || [];
@@ -2341,8 +2359,7 @@ function renderTemplateTable() {
  
       <td>${escapeHTML(template.name)}</td>
  
-      <td>${escapeHTML(template.language)}</td
->
+      <td>${escapeHTML(template.language)}</td>
  
       <td>${escapeHTML(template.category)}</td>
  
@@ -2428,6 +2445,7 @@ function updateTemplateHeaderMediaFields() {
   $("templateHeaderMediaHeading").textContent = format === "IMAGE" ? "Template Header Image" : "Template Header Video";
   $("templateHeaderMediaHint").textContent = format === "IMAGE"
     ? "या Approved Template साठी Image निवडा. JPG / PNG."
+
     : "या Approved Template साठी Video निवडा. MP4 format.";
   $("templateHeaderMediaLabel").textContent = format === "IMAGE" ? "Upload Image" : "Upload Video";
   input.accept = format === "IMAGE" ? "image/jpeg,image/png" : "video/mp4";
@@ -2450,8 +2468,7 @@ function updateCampaignTemplateFields() {
       component => String(component.type || "").toUpperCase() === "CAROUSEL"
     );
     const cardCount = Array.isArray(carouselComponent?.cards) ? carouselComponent.cards.length : 0;
-    renderCarouselSendInputs(cardC
-ount);
+    renderCarouselSendInputs(cardCount);
     if (variableFields) variableFields.innerHTML = `<div class="status">Carousel template selected. ${cardCount} card images are required.</div>`;
     updateTemplateHeaderMediaFields();
     return;
@@ -2501,7 +2518,8 @@ async function loadCampaignData() {
  
   try {
  
-    // Load numbers first so the template request is scoped to the selected number.
+    // Load numbers
+ first so the template request is scoped to the selected number.
     await loadPhoneNumbers();
     const selectedPhoneNumberId = $("sendNumber")?.value || "";
     await loadTemplates(selectedPhoneNumberId);
@@ -2570,8 +2588,7 @@ function renderCarouselSendInputs(count) {
  
   if (!target) return;
  
-  $("carouselSend
-Heading").textContent = `${count}-Card Carousel Images`;
+  $("carouselSendHeading").textContent = `${count}-Card Carousel Images`;
  
   target.innerHTML = Array.from({ length: count }, (_, index) => `
  
@@ -2671,7 +2688,8 @@ async function sendCarouselMessage(to) {
  
 }
 
-async function sendNormalTemplate(to) {
+async function sen
+dNormalTemplate(to) {
   const template = getSelectedTemplate();
   if (!template || isCarouselTemplate(template)) throw new Error("Select a normal approved template.");
   const phoneNumberId = $("sendNumber")?.value;
@@ -2698,8 +2716,7 @@ async function sendNormalTemplate(to) {
   }
   return await apiRequest("/send-template", {
     method: "POST",
-    headers: { "Content-Type": "app
-lication/json" },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ to, phoneNumberId, templateName: template.name, language: template.language, variables, headerImageId, headerVideoId })
   });
 }
@@ -2773,7 +2790,8 @@ async function sendCampaign(testOnly = false) {
  
   const results = [];
 
-  try {
+  try 
+{
  
     for (let index = 0; index < targets.length; index++) {
  
@@ -2867,8 +2885,7 @@ $("startCampaignButton")?.addEventListener("click", () => sendCampaign(false));
 
 function renderCarouselTemplateCardInputs() {
  
-  const count = Number($("car
-ouselTemplateCardCount")?.value || 2);
+  const count = Number($("carouselTemplateCardCount")?.value || 2);
  
   const target = $("carouselTemplateCardInputs");
  
@@ -2916,7 +2933,8 @@ async function createCarouselTemplate() {
  
     const file = $("carouselTemplateImage" + i)?.files?.[0];
  
-    const bodyText = $("carouselTemplateText" + i)?.value.trim() || "";
+    const bodyText = $("ca
+rouselTemplateText" + i)?.value.trim() || "";
  
     if (!file) throw new Error(`Select sample image for Card ${i}.`);
  
@@ -2976,8 +2994,7 @@ async function createCarouselTemplate() {
 
     setStatus("carouselTemplateCreateStatus",
  
-      `Submitted: ${result.templateName || templateName}\nCard count: ${result.cardCount || count}\nMeta status: ${result.status || "PENDING"}\nCategory: ${result.category || "MARKETING"}\nTemplate ID: ${result.templateId || "Not returned"}\nRef
-resh Templates after Meta review to check the final status.`);
+      `Submitted: ${result.templateName || templateName}\nCard count: ${result.cardCount || count}\nMeta status: ${result.status || "PENDING"}\nCategory: ${result.category || "MARKETING"}\nTemplate ID: ${result.templateId || "Not returned"}\nRefresh Templates after Meta review to check the final status.`);
  
     await loadTemplates();
  
@@ -3017,7 +3034,8 @@ renderCarouselTemplateCardInputs();
 function updateDashboardFromMessageRows(rows) {
   const incomingRows = rows.filter(row => String(row.direction).toLowerCase() === "incoming");
   const outgoingRows = rows.filter(row => String(row.direction).toLowerCase() === "outgoing");
-  const contacts = new Set(rows.map(row => String(row.wa_id || "")).filter(Boolean));
+  const contacts = new Set(r
+ows.map(row => String(row.wa_id || "")).filter(Boolean));
   $("total").textContent = rows.length.toLocaleString();
   $("incomingCount").textContent = incomingRows.length.toLocaleString();
   $("outgoingCount").textContent = outgoingRows.length.toLocaleString();
@@ -3055,8 +3073,7 @@ async function refreshDashboard() {
 
     if (messageResult.status === "fulfilled") {
       const data = messageResult.value;
-      const firstBatch = Array.isArray(data.data) ? data.data : (Array.isArray(data.messages) ? data.m
-essages : []);
+      const firstBatch = Array.isArray(data.data) ? data.data : (Array.isArray(data.messages) ? data.messages : []);
       allMessagesCache = mergeMessageRows(allMessagesCache, firstBatch);
       messages = allMessagesCache.slice();
       nextMessageOffset = Math.max(nextMessageOffset, firstBatch.length);
@@ -3074,7 +3091,8 @@ essages : []);
       const result = numberResult.value;
       phoneNumbers = result.data || result.phoneNumbers || [];
       $("numberList").innerHTML = phoneNumbers.map(number => `
-        <div class="number-row"><b>${escapeHTML(number.verifiedName || "WhatsApp")}</b><br>
+        <div class="number-row"><b>${escapeHTML(number.v
+erifiedName || "WhatsApp")}</b><br>
         ${escapeHTML(number.displayPhoneNumber || "")}<br>
         <span class="small">Quality: ${escapeHTML(number.qualityRating || "UNKNOWN")}</span></div>
       `).join("") || "No numbers found.";
@@ -3197,8 +3215,7 @@ function drawMessageChart(daily) {
  
   ctx.fillStyle = "#333";
  
-  c
-tx.fillText("Outgoing", 115, 19);
+  ctx.fillText("Outgoing", 115, 19);
  
 }
 
@@ -3234,7 +3251,8 @@ function renderMessageHistory() {
  
       String(message.message || "").toLowerCase().includes(query) ||
  
-      String(message.status || "").toLowerCase().includes(query)
+      String(message.statu
+s || "").toLowerCase().includes(query)
  
     );
  
@@ -3372,8 +3390,7 @@ function renderChatHistory(rows, phone) {
  
     .filter((message) => String(message.wa_id) === String(phone))
  
-    .sort((a, b) => String(a.created_at).localeCompare(String(b.created
-_at)));
+    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
 
   $("chatTitle").textContent = phone;
 
@@ -3401,7 +3418,8 @@ _at)));
 
 $("backToChats")?.addEventListener("click", () => {
  
-  $("chatLayout").classList.remove("chat-open");
+  $("chatLayout").classList.remove(
+"chat-open");
  
 });
 
@@ -3557,8 +3575,7 @@ async function loadIncoming2() {
  
     }).join("") || "No incoming messages.";
 
-    document.q
-uerySelectorAll(".incoming2-item").forEach((item) => {
+    document.querySelectorAll(".incoming2-item").forEach((item) => {
  
       item.addEventListener("click", async () => {
  
@@ -3570,7 +3587,8 @@ uerySelectorAll(".incoming2-item").forEach((item) => {
 
         $("incoming2Title").textContent = phone;
 
-        $("incoming2History").innerHTML = history
+        $("incoming2History").in
+nerHTML = history
  
           .sort((a, b) =>
  
@@ -3732,8 +3750,7 @@ $("incomingHistoryRefresh")?.addEventListener(
  
   "click",
  
-  loadIncomingHisto
-ry
+  loadIncomingHistory
  
 );
 
@@ -3747,7 +3764,8 @@ function loadLocalContacts() {
  
   try {
  
-    localContacts = JSON.parse(
+    localCo
+ntacts = JSON.parse(
  
       localStorage.getItem("ak_contacts") || "[]"
  
@@ -3923,10 +3941,10 @@ $("refreshReportsButton")?.addEventListener("click", refreshReports);
  
 $("refreshHistoryButton")?.addEventListener("click", loadMessages);
  
-$("historySearch")?.addEventListener("input", renderMessageHistory);
+$("historySearch")?.addEventListener("input", renderMessageHisto
+ry);
 
-/* =============================
-========
+/* =====================================
  
    API SETTINGS
  
@@ -4075,12 +4093,12 @@ $("projectSelect")?.addEventListener("change", async () => {
   nextMessageOffset = 0;
   messageLoadPromise = null;
   messageSyncBusy = false;
-  ["total", "incomingCount", "outgoingCount", "contactCount", "unreadCount"].forEach(id => {
+  ["total", "incomingCount", 
+"outgoingCount", "contactCount", "unreadCount"].forEach(id => {
     if ($(id)) $(id).textContent = "0";
   });
   if ($("dailyReports")) $("dailyReports").textContent = "Loading selected project's message history...";
-  if ($("messageLoadSt
-atus")) $("messageLoadStatus").textContent = "Loading first 1000 messages immediately...";
+  if ($("messageLoadStatus")) $("messageLoadStatus").textContent = "Loading first 1000 messages immediately...";
 
  
   currentProject = $("projectSelect").value;
@@ -4162,7 +4180,21 @@ async function initializeDashboard() {
 }
 
 
-initializeDashboard();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    initializeDashboard().catch(error => {
+      console.error("Dashboard initialization failed:", error);
+      setStatus("dashStatus", "Dashboard startup error: " + error.message);
+      setStatus("messageLoadStatus", "Startup error: " + error.message);
+    });
+  }, { once: true });
+} else {
+  initializeDashboard().catch(error => {
+    console.error("Dashboard initialization failed:", error);
+    setStatus("dashStatus", "Dashboard startup error: " + error.message);
+    setStatus("messageLoadStatus", "Startup error: " + error.message);
+  });
+}
 
 /* One-second live refresh: latest messages and visible sections. Historical backfill is separately throttled. */
 setInterval(async () => {
@@ -4170,7 +4202,8 @@ setInterval(async () => {
   await syncLatestMessagesInBackground();
   if (allMessagesCache.length) updateDashboardFromMessageRows(allMessagesCache);
   const activePage = document.querySelector(".view.active")?.id;
-  if (activePage === "inbox") await loadChats();
+  if (activePage === "inbox") await loadChats()
+;
   if (activePage === "incoming2") await loadIncoming2();
   if (activePage === "reports") await refreshReports();
   if (activePage === "incominghistory") await loadIncomingHistory();
