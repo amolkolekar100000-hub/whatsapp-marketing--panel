@@ -863,9 +863,21 @@ td, th {
       <div class="panel">
  
         <h3>Live Message Chart</h3>
- 
+
+        <div class="cards" style="grid-template-columns:repeat(2,minmax(150px,1fr));margin:10px 0">
+          <div class="card">
+            <div>Total Messages in Database</div>
+            <h2 id="chartTotalMessages">Checking...</h2>
+          </div>
+          <div class="card">
+            <div>Messages Loaded</div>
+            <h2 id="chartLoadedMessages">0</h2>
+          </div>
+        </div>
+        <div class="small" id="chartLoadProgress" aria-live="polite">Waiting to load message history...</div>
+        <div class="status" id="chartHistoryStatus" aria-live="polite">Waiting for Incoming History to load messages...</div>
         <div class="small" id="chartUpdatedAt">Auto-refresh every 3 seconds</div>
- 
+
         <canvas id="liveMessageChart" height="100" aria-label="Daily incoming and outgoing message chart"></canvas>
  
         <div id="dailyReports">Report will appear here.</div>
@@ -3478,7 +3490,7 @@ $("incoming2OpenLiveChat")?.addEventListener("click", () => {
 ===================================== */
  
 let incomingHistoryRows = [];
- 
+
 function incomingHistoryTime(message) {
   const raw = message.created_at || message.timestamp || message.time || "";
   if (!raw) return { sort: 0, display: "Time unavailable" };
@@ -3490,7 +3502,7 @@ function incomingHistoryTime(message) {
   if (Number.isNaN(date.getTime())) return { sort: 0, display: String(raw) };
   return { sort: date.getTime(), display: date.toLocaleString("en-IN", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:true }) };
 }
- 
+
 function renderIncomingHistory() {
   const query = ($("incomingHistorySearch")?.value || "").trim().toLowerCase();
   const ordered = [...incomingHistoryRows].sort((a,b) => {
@@ -3511,7 +3523,7 @@ function renderIncomingHistory() {
     const haystack = [reply.wa_id, reply.message, previousSent?.message].join(" ").toLowerCase();
     return !query || haystack.includes(query);
   });
- 
+
   $("incomingHistoryTableArea").innerHTML = `
     <table class="incoming-history-table incoming-history-paired-table">
       <thead><tr>
@@ -3533,27 +3545,66 @@ function renderIncomingHistory() {
     </table>`;
   $("incomingHistoryCount").textContent = `${pairs.length} incoming replies shown · ${incomingHistoryRows.length} messages loaded`;
 }
- 
+
 let incomingHistoryLoading = false;
 let incomingHistoryFullyLoaded = false;
 const INCOMING_HISTORY_PAGE_SIZE = 1000;
- 
+
+let chartDatabaseTotal = null;
+
+function updateChartMessageCounters() {
+  const loaded = incomingHistoryRows.length;
+  const totalEl = $("chartTotalMessages");
+  const loadedEl = $("chartLoadedMessages");
+  const progressEl = $("chartLoadProgress");
+  if (totalEl) totalEl.textContent = chartDatabaseTotal == null
+    ? "Not available"
+    : Number(chartDatabaseTotal).toLocaleString("en-IN");
+  if (loadedEl) loadedEl.textContent = loaded.toLocaleString("en-IN");
+  if (progressEl) {
+    const totalText = chartDatabaseTotal == null
+      ? "Database total not available"
+      : `Database total: ${Number(chartDatabaseTotal).toLocaleString("en-IN")}`;
+    const percent = chartDatabaseTotal > 0
+      ? Math.min(100, Math.round((loaded / chartDatabaseTotal) * 100))
+      : 0;
+    progressEl.textContent = incomingHistoryFullyLoaded
+      ? `${totalText} | Loaded: ${loaded.toLocaleString("en-IN")} | Complete`
+      : `${totalText} | Loaded: ${loaded.toLocaleString("en-IN")}${chartDatabaseTotal > 0 ? ` | ${percent}%` : ""} | Loading batches of 1,000...`;
+  }
+}
+
+async function refreshChartDatabaseTotal() {
+  try {
+    const report = await apiRequest("/reports");
+    const totals = report.totals || {};
+    const value = Number(totals.totalMessages ?? totals.total_messages ?? totals.total);
+    if (Number.isFinite(value)) chartDatabaseTotal = value;
+  } catch (error) {
+    chartDatabaseTotal = null;
+  }
+  updateChartMessageCounters();
+}
+
 async function loadAllIncomingHistory(reset = true) {
   if (incomingHistoryLoading) return;
   incomingHistoryLoading = true;
   const loadButton = $("incomingHistoryLoadOlder");
   if (loadButton) loadButton.disabled = true;
- 
+
   try {
     if (reset) {
       incomingHistoryRows = [];
       incomingHistoryFullyLoaded = false;
+      chartDatabaseTotal = null;
+      updateChartMessageCounters();
+      refreshChartDatabaseTotal();
       renderIncomingHistory();
     }
     let offset = incomingHistoryRows.length;
     let page = 0;
     let keepLoading = true;
- 
+
     while (keepLoading) {
       const data = await apiRequest(`/messages?limit=${INCOMING_HISTORY_PAGE_SIZE}&offset=${offset}`);
       const batch = data.data || data.messages || [];
@@ -3562,20 +3613,20 @@ async function loadAllIncomingHistory(reset = true) {
         incomingHistoryFullyLoaded = true;
         break;
       }
- 
+
       // Keep each database record once; the Worker returns newest-first pages.
       const knownIds = new Set(incomingHistoryRows.map(m => m.message_id).filter(Boolean));
       const fresh = batch.filter(m => !m.message_id || !knownIds.has(m.message_id));
       incomingHistoryRows.push(...fresh);
       offset += batch.length;
       page += 1;
- 
+
       renderIncomingHistory();
-      setStatus(
-        "incomingHistoryStatus",
-        `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages (${page} batch${page === 1 ? "" : "es"} of up to 1,000). Loading next batch automatically...`
-      );
- 
+      updateChartMessageCounters();
+      const loadingMessage = `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages (${page} batch${page === 1 ? "" : "es"} of up to 1,000). Loading next batch automatically...`;
+      setStatus("incomingHistoryStatus", loadingMessage);
+      setStatus("chartHistoryStatus", loadingMessage);
+
       if (batch.length < INCOMING_HISTORY_PAGE_SIZE) {
         keepLoading = false;
         incomingHistoryFullyLoaded = true;
@@ -3584,19 +3635,18 @@ async function loadAllIncomingHistory(reset = true) {
         await new Promise(resolve => setTimeout(resolve, 80));
       }
     }
- 
+
     renderIncomingHistory();
-    setStatus(
-      "incomingHistoryStatus",
-      incomingHistoryFullyLoaded
-        ? `All available messages loaded: ${incomingHistoryRows.length.toLocaleString("en-IN")}. Sent messages are matched to the latest earlier message for the same mobile number.`
-        : `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages.`
-    );
+    updateChartMessageCounters();
+    const completedMessage = incomingHistoryFullyLoaded
+      ? `All available messages loaded: ${incomingHistoryRows.length.toLocaleString("en-IN")}.`
+      : `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages.`;
+    setStatus("incomingHistoryStatus", completedMessage + " Sent messages are matched to the latest earlier message for the same mobile number.");
+    setStatus("chartHistoryStatus", completedMessage);
   } catch (error) {
-    setStatus(
-      "incomingHistoryStatus",
-      `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages so far. More could not be loaded: ${error.message}`
-    );
+    const errorMessage = `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages so far. More could not be loaded: ${error.message}`;
+    setStatus("incomingHistoryStatus", errorMessage);
+    setStatus("chartHistoryStatus", errorMessage);
   } finally {
     incomingHistoryLoading = false;
     if (loadButton) {
@@ -3605,22 +3655,22 @@ async function loadAllIncomingHistory(reset = true) {
     }
   }
 }
- 
+
 async function loadIncomingHistory() {
   await loadAllIncomingHistory(true);
 }
- 
+
 $("incomingHistoryRefresh")?.addEventListener("click", () => loadAllIncomingHistory(true));
 $("incomingHistorySearch")?.addEventListener("input", renderIncomingHistory);
 $("incomingHistoryLoadOlder")?.addEventListener("click", () => loadAllIncomingHistory(false));
- 
+
 // Clicking the Live Message Chart opens the full message history and loads it
 // in consecutive 1,000-message pages until the Worker reports the final page.
 $("liveMessageChart")?.addEventListener("click", () => {
   showPage("incominghistory");
   loadAllIncomingHistory(true);
 });
- 
+
 /* =====================================
  
    CONTACTS
