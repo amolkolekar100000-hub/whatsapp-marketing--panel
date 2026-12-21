@@ -863,7 +863,7 @@ td, th {
       <div class="panel">
  
         <h3>Live Message Chart</h3>
-
+ 
         <div class="cards" style="grid-template-columns:repeat(2,minmax(150px,1fr));margin:10px 0">
           <div class="card">
             <div>Total Messages in Database</div>
@@ -877,7 +877,7 @@ td, th {
         <div class="small" id="chartLoadProgress" aria-live="polite">Waiting to load message history...</div>
         <div class="status" id="chartHistoryStatus" aria-live="polite">Waiting for Incoming History to load messages...</div>
         <div class="small" id="chartUpdatedAt">Auto-refresh every 3 seconds</div>
-
+ 
         <canvas id="liveMessageChart" height="100" aria-label="Daily incoming and outgoing message chart"></canvas>
  
         <div id="dailyReports">Report will appear here.</div>
@@ -3123,72 +3123,68 @@ function groupChats(rows) {
  
 }
  
-async function loadChats() {
+let liveChatRows = [];
+let liveChatLoading = false;
+let liveChatFullyLoaded = false;
+let liveChatLoadProject = "";
+let liveChatTotal = null;
+const LIVE_CHAT_PAGE_SIZE = 1000;
  
+async function loadChats(reset = true) {
+  if (liveChatLoading) return;
+  if (!reset && liveChatFullyLoaded) return;
+  liveChatLoading = true;
+  const projectAtStart = currentProject;
   try {
- 
-    const data = await apiRequest("/messages?limit=1000");
- 
-    const rows = data.data || data.messages || [];
- 
-    const chats = groupChats(rows);
- 
-    $("chatList").innerHTML = chats.map((chat) => {
- 
-      const last = chat.messages[0];
- 
-      return `
- 
-        <div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""}"
- 
-          data-phone="${escapeHTML(chat.phone)}">
- 
-          <b>${escapeHTML(chat.name)}</b>
- 
-          <span class="preview-text">
- 
-            ${escapeHTML(last?.message || "")}
- 
-          </span>
- 
-          <span class="small">
- 
-            ${escapeHTML(chat.phone)}
- 
-          </span>
- 
-        </div>
- 
-      `;
- 
-    }).join("") || "No conversations found.";
- 
-    document.querySelectorAll(".chat-contact[data-phone]").forEach((item) => {
- 
-      item.addEventListener("click", () => {
- 
-        selectedChatNumber = item.dataset.phone;
- 
-        renderChatHistory(rows, selectedChatNumber);
- 
-        $("chatLayout").classList.add("chat-open");
- 
-      });
- 
-    });
- 
-    if (selectedChatNumber) {
- 
-      renderChatHistory(rows, selectedChatNumber);
- 
+    if (reset) {
+      liveChatRows = [];
+      liveChatFullyLoaded = false;
+      liveChatLoadProject = projectAtStart;
+      setStatus("chatStatus", "Loading Live Chat messages...");
     }
- 
+    let offset = liveChatRows.length;
+    let batchNumber = 0;
+    while (true) {
+      const data = await apiRequest(`/messages?limit=${LIVE_CHAT_PAGE_SIZE}&offset=${offset}`, {}, projectAtStart);
+      if (currentProject !== projectAtStart) return;
+      const batch = data.data || data.messages || [];
+      if (!batch.length) { liveChatFullyLoaded = true; break; }
+      const known = new Set(liveChatRows.map(m => String(m.message_id || m.id || "")).filter(Boolean));
+      const fresh = batch.filter(m => {
+        const id = String(m.message_id || m.id || "");
+        return !id || !known.has(id);
+      });
+      liveChatRows.push(...fresh);
+      offset += batch.length;
+      batchNumber++;
+      renderLiveChatList(liveChatRows);
+      setStatus("chatStatus", `Loaded ${liveChatRows.length.toLocaleString("en-IN")} messages (${batchNumber} batch${batchNumber === 1 ? "" : "es"} of up to 1,000). Loading next batch automatically...`);
+      if (batch.length < LIVE_CHAT_PAGE_SIZE) { liveChatFullyLoaded = true; break; }
+      await new Promise(resolve => setTimeout(resolve, 80));
+    }
+    renderLiveChatList(liveChatRows);
+    setStatus("chatStatus", `${liveChatFullyLoaded ? "All available" : "Loaded"} ${liveChatRows.length.toLocaleString("en-IN")} Live Chat messages${liveChatFullyLoaded ? ". Loading complete." : "."}`);
   } catch (error) {
- 
-    setStatus("chatStatus", error.message);
- 
+    setStatus("chatStatus", `Loaded ${liveChatRows.length.toLocaleString("en-IN")} messages so far. More could not be loaded: ${error.message}`);
+  } finally {
+    liveChatLoading = false;
   }
+}
  
+function renderLiveChatList(rows) {
+  const chats = groupChats(rows);
+  $("chatList").innerHTML = chats.map(chat => {
+    const last = chat.messages[0];
+    return `<div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""}" data-phone="${escapeHTML(chat.phone)}"><b>${escapeHTML(chat.name)}</b><span class="preview-text">${escapeHTML(last?.message || "")}</span><span class="small">${escapeHTML(chat.phone)}</span></div>`;
+  }).join("") || "No conversations found.";
+  document.querySelectorAll(".chat-contact[data-phone]").forEach(item => {
+    item.addEventListener("click", () => {
+      selectedChatNumber = item.dataset.phone;
+      renderChatHistory(liveChatRows, selectedChatNumber);
+      $("chatLayout").classList.add("chat-open");
+    });
+  });
+  if (selectedChatNumber) renderChatHistory(liveChatRows, selectedChatNumber);
 }
  
 function renderChatHistory(rows, phone) {
@@ -3345,110 +3341,71 @@ $("replyButton")?.addEventListener("click", sendReply);
  
 ===================================== */
  
-async function loadIncoming2() {
+let incoming2Rows = [];
+let incoming2Loading = false;
+let incoming2FullyLoaded = false;
+const INCOMING2_PAGE_SIZE = 1000;
  
+async function loadIncoming2(reset = true) {
+  if (incoming2Loading) return;
+  if (!reset && incoming2FullyLoaded) return;
+  incoming2Loading = true;
+  const projectAtStart = currentProject;
   try {
- 
-    const data = await apiRequest("/messages?direction=incoming&limit=1000");
- 
-    const rows = data.data || data.messages || [];
- 
-    const grouped = groupChats(rows);
- 
-    $("incoming2List").innerHTML = grouped.map((chat) => {
- 
-      const last = chat.messages[0];
- 
-      return `
- 
-        <button type="button" class="incoming2-item"
- 
-          data-phone="${escapeHTML(chat.phone)}">
- 
-          <b>${escapeHTML(chat.name)}</b>
- 
-          <span class="new-tag">INCOMING</span>
- 
-          <span class="preview-text">
- 
-            ${escapeHTML(last?.message || "")}
- 
-          </span>
- 
-          <span class="small">${escapeHTML(chat.phone)}</span>
- 
-        </button>
- 
-      `;
- 
-    }).join("") || "No incoming messages.";
- 
-    document.querySelectorAll(".incoming2-item").forEach((item) => {
- 
-      item.addEventListener("click", async () => {
- 
-        const phone = item.dataset.phone;
- 
-        const full = await apiRequest(
- 
-          "/messages?phone=" + encodeURIComponent(phone) + "&limit=1000"
- 
-        );
- 
-        const history = full.data || full.messages || [];
- 
-        $("incoming2Title").textContent = phone;
- 
-        $("incoming2History").innerHTML = history
- 
-          .sort((a, b) =>
- 
-            String(a.created_at).localeCompare(String(b.created_at))
- 
-          )
- 
-          .map((message) => `
- 
-            <div class="incoming2-bubble ${message.direction === "outgoing" ? "out" : ""}">
- 
-              ${escapeHTML(message.message || "")}
- 
-              <div class="small">
- 
-                ${escapeHTML(message.created_at || "")}
- 
-              </div>
- 
-            </div>
- 
-          `).join("");
- 
-        $("incoming2Detail").textContent =
- 
-          "Incoming message history: " + phone;
- 
-        $("incoming2Layout").classList.add("chat-open");
- 
-        selectedChatNumber = phone;
- 
+    if (reset) {
+      incoming2Rows = [];
+      incoming2FullyLoaded = false;
+      setStatus("incoming2Status", "Loading incoming messages...");
+    }
+    let offset = incoming2Rows.length;
+    let batchNumber = 0;
+    while (true) {
+      const data = await apiRequest(`/messages?direction=incoming&limit=${INCOMING2_PAGE_SIZE}&offset=${offset}`, {}, projectAtStart);
+      if (currentProject !== projectAtStart) return;
+      const batch = data.data || data.messages || [];
+      if (!batch.length) { incoming2FullyLoaded = true; break; }
+      const known = new Set(incoming2Rows.map(m => String(m.message_id || m.id || "")).filter(Boolean));
+      const fresh = batch.filter(m => {
+        const id = String(m.message_id || m.id || "");
+        return !id || !known.has(id);
       });
- 
-    });
- 
-    setStatus(
- 
-      "incoming2Status",
- 
-      `${rows.length} incoming messages loaded.`
- 
-    );
- 
+      incoming2Rows.push(...fresh);
+      offset += batch.length;
+      batchNumber++;
+      renderIncoming2List(incoming2Rows);
+      setStatus("incoming2Status", `Loaded ${incoming2Rows.length.toLocaleString("en-IN")} incoming messages (${batchNumber} batch${batchNumber === 1 ? "" : "es"} of up to 1,000). Loading next batch automatically...`);
+      if (batch.length < INCOMING2_PAGE_SIZE) { incoming2FullyLoaded = true; break; }
+      await new Promise(resolve => setTimeout(resolve, 80));
+    }
+    renderIncoming2List(incoming2Rows);
+    setStatus("incoming2Status", `${incoming2FullyLoaded ? "All available" : "Loaded"} ${incoming2Rows.length.toLocaleString("en-IN")} incoming messages${incoming2FullyLoaded ? ". Loading complete." : "."}`);
   } catch (error) {
- 
-    setStatus("incoming2Status", error.message);
- 
+    setStatus("incoming2Status", `Loaded ${incoming2Rows.length.toLocaleString("en-IN")} incoming messages so far. More could not be loaded: ${error.message}`);
+  } finally {
+    incoming2Loading = false;
   }
+}
  
+function renderIncoming2List(rows) {
+  const grouped = groupChats(rows);
+  $("incoming2List").innerHTML = grouped.map(chat => {
+    const last = chat.messages[0];
+    return `<button type="button" class="incoming2-item" data-phone="${escapeHTML(chat.phone)}"><b>${escapeHTML(chat.name)}</b><span class="new-tag">INCOMING</span><span class="preview-text">${escapeHTML(last?.message || "")}</span><span class="small">${escapeHTML(chat.phone)}</span></button>`;
+  }).join("") || "No incoming messages.";
+  document.querySelectorAll(".incoming2-item").forEach(item => {
+    item.addEventListener("click", async () => {
+      const phone = item.dataset.phone;
+      try {
+        const full = await apiRequest("/messages?phone=" + encodeURIComponent(phone) + "&limit=1000");
+        const history = full.data || full.messages || [];
+        $("incoming2Title").textContent = phone;
+        $("incoming2History").innerHTML = history.sort((a,b) => String(a.created_at).localeCompare(String(b.created_at))).map(message => `<div class="incoming2-bubble ${message.direction === "outgoing" ? "out" : ""}">${escapeHTML(message.message || "")}<div class="small">${escapeHTML(message.created_at || "")}</div></div>`).join("");
+        $("incoming2Detail").textContent = "Incoming message history: " + phone;
+        $("incoming2Layout").classList.add("chat-open");
+        selectedChatNumber = phone;
+      } catch (error) { setStatus("incoming2Status", error.message); }
+    });
+  });
 }
  
 $("incoming2Back")?.addEventListener("click", () => {
@@ -3490,7 +3447,7 @@ $("incoming2OpenLiveChat")?.addEventListener("click", () => {
 ===================================== */
  
 let incomingHistoryRows = [];
-
+ 
 function incomingHistoryTime(message) {
   const raw = message.created_at || message.timestamp || message.time || "";
   if (!raw) return { sort: 0, display: "Time unavailable" };
@@ -3502,7 +3459,7 @@ function incomingHistoryTime(message) {
   if (Number.isNaN(date.getTime())) return { sort: 0, display: String(raw) };
   return { sort: date.getTime(), display: date.toLocaleString("en-IN", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:true }) };
 }
-
+ 
 function renderIncomingHistory() {
   const query = ($("incomingHistorySearch")?.value || "").trim().toLowerCase();
   const ordered = [...incomingHistoryRows].sort((a,b) => {
@@ -3523,7 +3480,7 @@ function renderIncomingHistory() {
     const haystack = [reply.wa_id, reply.message, previousSent?.message].join(" ").toLowerCase();
     return !query || haystack.includes(query);
   });
-
+ 
   $("incomingHistoryTableArea").innerHTML = `
     <table class="incoming-history-table incoming-history-paired-table">
       <thead><tr>
@@ -3545,13 +3502,13 @@ function renderIncomingHistory() {
     </table>`;
   $("incomingHistoryCount").textContent = `${pairs.length} incoming replies shown · ${incomingHistoryRows.length} messages loaded`;
 }
-
+ 
 let incomingHistoryLoading = false;
 let incomingHistoryFullyLoaded = false;
 const INCOMING_HISTORY_PAGE_SIZE = 1000;
-
+ 
 let chartDatabaseTotal = null;
-
+ 
 function updateChartMessageCounters() {
   const loaded = incomingHistoryRows.length;
   const totalEl = $("chartTotalMessages");
@@ -3573,7 +3530,7 @@ function updateChartMessageCounters() {
       : `${totalText} | Loaded: ${loaded.toLocaleString("en-IN")}${chartDatabaseTotal > 0 ? ` | ${percent}%` : ""} | Loading batches of 1,000...`;
   }
 }
-
+ 
 async function refreshChartDatabaseTotal() {
   try {
     const report = await apiRequest("/reports");
@@ -3585,13 +3542,13 @@ async function refreshChartDatabaseTotal() {
   }
   updateChartMessageCounters();
 }
-
+ 
 async function loadAllIncomingHistory(reset = true) {
   if (incomingHistoryLoading) return;
   incomingHistoryLoading = true;
   const loadButton = $("incomingHistoryLoadOlder");
   if (loadButton) loadButton.disabled = true;
-
+ 
   try {
     if (reset) {
       incomingHistoryRows = [];
@@ -3604,7 +3561,7 @@ async function loadAllIncomingHistory(reset = true) {
     let offset = incomingHistoryRows.length;
     let page = 0;
     let keepLoading = true;
-
+ 
     while (keepLoading) {
       const data = await apiRequest(`/messages?limit=${INCOMING_HISTORY_PAGE_SIZE}&offset=${offset}`);
       const batch = data.data || data.messages || [];
@@ -3613,20 +3570,20 @@ async function loadAllIncomingHistory(reset = true) {
         incomingHistoryFullyLoaded = true;
         break;
       }
-
+ 
       // Keep each database record once; the Worker returns newest-first pages.
       const knownIds = new Set(incomingHistoryRows.map(m => m.message_id).filter(Boolean));
       const fresh = batch.filter(m => !m.message_id || !knownIds.has(m.message_id));
       incomingHistoryRows.push(...fresh);
       offset += batch.length;
       page += 1;
-
+ 
       renderIncomingHistory();
       updateChartMessageCounters();
       const loadingMessage = `Loaded ${incomingHistoryRows.length.toLocaleString("en-IN")} messages (${page} batch${page === 1 ? "" : "es"} of up to 1,000). Loading next batch automatically...`;
       setStatus("incomingHistoryStatus", loadingMessage);
       setStatus("chartHistoryStatus", loadingMessage);
-
+ 
       if (batch.length < INCOMING_HISTORY_PAGE_SIZE) {
         keepLoading = false;
         incomingHistoryFullyLoaded = true;
@@ -3635,7 +3592,7 @@ async function loadAllIncomingHistory(reset = true) {
         await new Promise(resolve => setTimeout(resolve, 80));
       }
     }
-
+ 
     renderIncomingHistory();
     updateChartMessageCounters();
     const completedMessage = incomingHistoryFullyLoaded
@@ -3655,22 +3612,22 @@ async function loadAllIncomingHistory(reset = true) {
     }
   }
 }
-
+ 
 async function loadIncomingHistory() {
   await loadAllIncomingHistory(true);
 }
-
+ 
 $("incomingHistoryRefresh")?.addEventListener("click", () => loadAllIncomingHistory(true));
 $("incomingHistorySearch")?.addEventListener("input", renderIncomingHistory);
 $("incomingHistoryLoadOlder")?.addEventListener("click", () => loadAllIncomingHistory(false));
-
+ 
 // Clicking the Live Message Chart opens the full message history and loads it
 // in consecutive 1,000-message pages until the Worker reports the final page.
 $("liveMessageChart")?.addEventListener("click", () => {
   showPage("incominghistory");
   loadAllIncomingHistory(true);
 });
-
+ 
 /* =====================================
  
    CONTACTS
@@ -4002,7 +3959,8 @@ $("projectSelect")?.addEventListener("change", async () => {
   currentProject = $("projectSelect").value;
  
   selectedChatNumber = "";
- 
+  liveChatRows = []; liveChatFullyLoaded = false;
+  incoming2Rows = []; incoming2FullyLoaded = false;
   updateProjectScopeLabels();
  
   setStatus(
@@ -4107,16 +4065,11 @@ setInterval(() => {
  
   }
  
-  if (activePage === "inbox") {
- 
-    loadChats();
- 
+  if (activePage === "inbox" && !liveChatLoading && liveChatFullyLoaded) {
+    loadChats(true);
   }
- 
-  if (activePage === "incoming2") {
- 
-    loadIncoming2();
- 
+  if (activePage === "incoming2" && !incoming2Loading && incoming2FullyLoaded) {
+    loadIncoming2(true);
   }
  
 }, 3000);
