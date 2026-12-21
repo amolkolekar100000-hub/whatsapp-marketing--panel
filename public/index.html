@@ -2096,7 +2096,7 @@ async function loadPhoneNumbers() {
       : "No numbers found.";
  
   }
-
+ 
   updateCampaignTemplatesForSelectedNumber();
  
 }
@@ -2113,19 +2113,19 @@ async function loadTemplates() {
     setStatus("templateStatus", error.message);
   }
 }
-
+ 
 function updateCampaignTemplatesForSelectedNumber() {
   const selectedPhoneNumberId = $("sendNumber")?.value || "";
   const selectedNumber = phoneNumbers.find(number =>
     String(number.phoneNumberId || number.id) === String(selectedPhoneNumberId)
   );
   const selectedWabaId = selectedNumber?.wabaId ? String(selectedNumber.wabaId) : "";
-
+ 
   // Fail closed: don't show templates from other WABAs if the selected number isn't mapped.
   campaignTemplates = selectedWabaId
     ? templates.filter(template => String(template.wabaId || "") === selectedWabaId)
     : [];
-
+ 
   renderCampaignTemplateSelect();
 }
  
@@ -2286,7 +2286,7 @@ $("sendNumber")?.addEventListener("change", () => {
   updateTemplateHeaderMediaFields();
   updateCampaignTemplatesForSelectedNumber();
 });
-
+ 
 $("campaignTemplate")?.addEventListener(
  
   "change",
