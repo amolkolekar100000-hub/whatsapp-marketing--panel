@@ -918,7 +918,7 @@ td, th {
           <h3 id="templateHeaderMediaHeading">Template Header Media</h3>
           <div id="templateHeaderMediaHint" class="small"></div>
           <label id="templateHeaderMediaLabel" for="templateHeaderMediaFile">Upload Header Media</label>
-          <input id="templateHeaderMediaFile" type="file" accept="image/jpeg,image/png,video/mp4" />
+          <input id="templateHeaderMediaFile" type="file" accept="image/jpeg,image/png" />
           <div id="templateHeaderMediaPreview" style="margin-top:10px"></div>
         </div>
  
@@ -2504,36 +2504,12 @@ async function sendNormalTemplate(to) {
 }
  
 async function uploadTemplateHeaderMedia(file, phoneNumberId, format) {
-  if (!file) throw new Error("Please select a header media file.");
-  const isVideo = format === "VIDEO";
-  const maxBytes = isVideo ? 16 * 1024 * 1024 : 15 * 1024 * 1024;
-  const allowed = isVideo
-    ? (file.type === "video/mp4" || /\.mp4$/i.test(file.name))
-    : (["image/jpeg", "image/png"].includes(file.type) || /\.(jpe?g|png)$/i.test(file.name));
-  if (!allowed) throw new Error(isVideo ? "Select an MP4 video file." : "Select a JPG or PNG image file.");
-  if (file.size > maxBytes) throw new Error(isVideo ? "Video size must not exceed 16 MB." : "Image size must not exceed 15 MB.");
-
   const form = new FormData();
   form.append("file", file);
   form.append("phoneNumberId", phoneNumberId);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
-  try {
-    const data = await apiRequest("/carousel/media-upload", {
-      method: "POST",
-      body: form,
-      signal: controller.signal
-    });
-    if (!data.mediaId) throw new Error("Meta did not return a media ID for the template header.");
-    return data.mediaId;
-  } catch (error) {
-    if (error && error.name === "AbortError") {
-      throw new Error("Media upload timed out after 10 seconds. Check the selected project's Worker URL and deployment, then retry.");
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeoutId);
-  }
+  const data = await apiRequest("/carousel/media-upload", { method: "POST", body: form });
+  if (!data.mediaId) throw new Error("Meta did not return a media ID for the template header.");
+  return data.mediaId;
 }
  
 /* =====================================
@@ -3501,83 +3477,80 @@ $("incoming2OpenLiveChat")?.addEventListener("click", () => {
  
 ===================================== */
  
-async function loadIncomingHistory() {
+let incomingHistoryRows = [];
  
-  try {
- 
-    const data = await apiRequest("/messages?limit=1000");
- 
-    const rows = data.data || data.messages || [];
- 
-    const incoming = rows.filter(
- 
-      (message) => message.direction === "incoming"
- 
-    );
- 
-    $("incomingHistoryTableArea").innerHTML = `
- 
-      <table class="incoming-history-table incoming-history-paired-table">
- 
-        <thead>
- 
-          <tr>
- 
-            <th>Date</th>
- 
-            <th>Phone</th>
- 
-            <th>Incoming Reply</th>
- 
-            <th>Reply Status</th>
- 
-          </tr>
- 
-        </thead>
- 
-        <tbody>
- 
-          ${incoming.map((message) => `
- 
-            <tr>
- 
-              <td>${escapeHTML(message.created_at || "")}</td>
- 
-              <td>${escapeHTML(message.wa_id || "")}</td>
- 
-              <td class="reply-cell">${escapeHTML(message.message || "")}</td>
- 
-              <td>${escapeHTML(message.status || "")}</td>
- 
-            </tr>
- 
-          `).join("")}
- 
-        </tbody>
- 
-      </table>
- 
-    `;
- 
-    $("incomingHistoryCount").textContent =
- 
-      incoming.length + " incoming replies shown";
- 
-  } catch (error) {
- 
-    setStatus("incomingHistoryStatus", error.message);
- 
+function incomingHistoryTime(message) {
+  const raw = message.created_at || message.timestamp || message.time || "";
+  if (!raw) return { sort: 0, display: "Time unavailable" };
+  let date = new Date(raw);
+  if (Number.isNaN(date.getTime()) && /^\d+$/.test(String(raw))) {
+    const n = Number(raw);
+    date = new Date(n < 1e12 ? n * 1000 : n);
   }
- 
+  if (Number.isNaN(date.getTime())) return { sort: 0, display: String(raw) };
+  return { sort: date.getTime(), display: date.toLocaleString("en-IN", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:true }) };
 }
  
-$("incomingHistoryRefresh")?.addEventListener(
+function renderIncomingHistory() {
+  const query = ($("incomingHistorySearch")?.value || "").trim().toLowerCase();
+  const ordered = [...incomingHistoryRows].sort((a,b) => {
+    const ta = incomingHistoryTime(a).sort, tb = incomingHistoryTime(b).sort;
+    return ta - tb || Number(a.id || 0) - Number(b.id || 0);
+  });
+  const incoming = ordered.filter(m => m.direction === "incoming");
+  const pairs = incoming.map(reply => {
+    const replyTime = incomingHistoryTime(reply).sort;
+    const phone = String(reply.wa_id || reply.from || reply.phone || "");
+    const previousSent = ordered.filter(sent =>
+      sent.direction === "outgoing" &&
+      String(sent.wa_id || sent.to || sent.phone || "") === phone &&
+      incomingHistoryTime(sent).sort <= replyTime
+    ).slice(-1)[0] || null;
+    return { reply, previousSent };
+  }).reverse().filter(({reply, previousSent}) => {
+    const haystack = [reply.wa_id, reply.message, previousSent?.message].join(" ").toLowerCase();
+    return !query || haystack.includes(query);
+  });
  
-  "click",
+  $("incomingHistoryTableArea").innerHTML = `
+    <table class="incoming-history-table incoming-history-paired-table">
+      <thead><tr>
+        <th>Date &amp; Time</th><th>Mobile Number</th><th>Message You Sent</th>
+        <th>Customer Reply</th><th>Reply Status</th>
+      </tr></thead>
+      <tbody>
+        ${pairs.map(({reply, previousSent}) => `
+          <tr>
+            <td>${escapeHTML(incomingHistoryTime(reply).display)}</td>
+            <td>${escapeHTML(reply.wa_id || reply.from || reply.phone || "")}</td>
+            <td class="sent-cell">${previousSent ? escapeHTML(previousSent.message || "[Media / empty message]") : "No earlier outgoing message found in loaded history"}
+              ${previousSent ? `<div class="small">Sent: ${escapeHTML(incomingHistoryTime(previousSent).display)} · ${escapeHTML(previousSent.status || "")}</div>` : ""}
+            </td>
+            <td class="reply-cell">${escapeHTML(reply.message || "[Media / empty reply]")}</td>
+            <td>${escapeHTML(reply.status || "Received")}</td>
+          </tr>`).join("") || `<tr><td colspan="5" class="incoming-history-empty">No matching incoming replies found.</td></tr>`}
+      </tbody>
+    </table>`;
+  $("incomingHistoryCount").textContent = `${pairs.length} incoming replies shown · ${incomingHistoryRows.length} messages loaded`;
+}
  
-  loadIncomingHistory
+async function loadIncomingHistory() {
+  try {
+    setStatus("incomingHistoryStatus", "Loading sent messages and customer replies...");
+    const data = await apiRequest("/messages?limit=1000");
+    incomingHistoryRows = data.data || data.messages || [];
+    renderIncomingHistory();
+    setStatus("incomingHistoryStatus", "Sent messages are matched to the latest earlier message for the same mobile number. Dates and times use your device's local time.");
+  } catch (error) {
+    setStatus("incomingHistoryStatus", error.message);
+  }
+}
  
-);
+$("incomingHistoryRefresh")?.addEventListener("click", loadIncomingHistory);
+$("incomingHistorySearch")?.addEventListener("input", renderIncomingHistory);
+$("incomingHistoryLoadOlder")?.addEventListener("click", () => {
+  setStatus("incomingHistoryStatus", "The current Worker endpoint returns up to 1,000 messages. To load older records, its /messages API must support offset/cursor pagination.");
+});
  
 /* =====================================
  
