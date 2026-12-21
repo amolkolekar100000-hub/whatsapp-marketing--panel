@@ -1707,6 +1707,7 @@ let currentProject = "New Launch";
 let phoneNumbers = [];
  
 let templates = [];
+let campaignTemplates = []; // WABA-scoped templates for the selected sending number.
  
 let messages = [];
  
@@ -2095,29 +2096,37 @@ async function loadPhoneNumbers() {
       : "No numbers found.";
  
   }
+
+  updateCampaignTemplatesForSelectedNumber();
  
 }
  
 async function loadTemplates() {
- 
   try {
- 
     const data = await apiRequest("/templates");
- 
+    // Keep all templates for the Templates page; filter the send dropdown by selected number's WABA.
     templates = data.data || data.templates || [];
- 
     renderTemplateTable();
- 
-    renderCampaignTemplateSelect();
- 
+    updateCampaignTemplatesForSelectedNumber();
     setStatus("templateStatus", `${templates.length} templates loaded.`);
- 
   } catch (error) {
- 
     setStatus("templateStatus", error.message);
- 
   }
- 
+}
+
+function updateCampaignTemplatesForSelectedNumber() {
+  const selectedPhoneNumberId = $("sendNumber")?.value || "";
+  const selectedNumber = phoneNumbers.find(number =>
+    String(number.phoneNumberId || number.id) === String(selectedPhoneNumberId)
+  );
+  const selectedWabaId = selectedNumber?.wabaId ? String(selectedNumber.wabaId) : "";
+
+  // Fail closed: don't show templates from other WABAs if the selected number isn't mapped.
+  campaignTemplates = selectedWabaId
+    ? templates.filter(template => String(template.wabaId || "") === selectedWabaId)
+    : [];
+
+  renderCampaignTemplateSelect();
 }
  
 function renderTemplateTable() {
@@ -2166,7 +2175,7 @@ function renderCampaignTemplateSelect() {
  
     '<option value="">Select approved template</option>';
  
-  templates
+  campaignTemplates
  
     .filter((template) => template.status === "APPROVED")
  
@@ -2192,7 +2201,7 @@ function getSelectedTemplate() {
  
   const name = $("campaignTemplate")?.value;
  
-  return templates.find((template) => template.name === name) || null;
+  return campaignTemplates.find((template) => template.name === name) || null;
  
 }
  
@@ -2269,6 +2278,15 @@ $("templateHeaderMediaFile")?.addEventListener("change", () => {
     : `<video src="${url}" controls style="max-width:360px;width:100%;border-radius:8px"></video>`;
 });
  
+$("sendNumber")?.addEventListener("change", () => {
+  const templateSelect = $("campaignTemplate");
+  if (templateSelect) templateSelect.value = "";
+  if ($("variableFields")) $("variableFields").innerHTML = "";
+  if ($("carouselFields")) $("carouselFields").style.display = "none";
+  updateTemplateHeaderMediaFields();
+  updateCampaignTemplatesForSelectedNumber();
+});
+
 $("campaignTemplate")?.addEventListener(
  
   "change",
