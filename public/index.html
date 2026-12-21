@@ -647,9 +647,6 @@ td, th {
 .incoming2-item { display:block; width:100%; text-align:left; padding:13px 14px; margin:0; border:0; border-bottom:1px solid #edf0f2; border-radius:0; background:#fff; color:#111b21; }
  
 .incoming2-item:hover { background:#f5f7f8; }
-.incoming2-item.has-unread { background:#e7f3ff !important; border-left:4px solid #1685e8; padding-left:10px; }
-.incoming2-item.has-unread .new-tag { background:#2563eb; }
-.chat-contact.has-unread { background:#e7f3ff !important; border-left:4px solid #1685e8; }
  
 .incoming2-item.selected { background:#dbeafe; box-shadow:inset 4px 0 #2563eb; }
  
@@ -867,7 +864,80 @@ td, th {
  
         <h3>Live Message Chart</h3>
  
-        <div class="small" id="chartUpdatedAt">Auto-refresh every 3 seconds</div>
+        
+let messages = [];
+let allMessagesCache = [];
+let allMessagesLoaded = false;
+let messageSyncBusy = false;
+ 
+function messageCacheKey(row) {
+  return String(row.message_id || row.id ||
+    [row.wa_id, row.direction, row.created_at, row.message].join("|"));
+}
+function mergeMessageRows(existing, incoming) {
+  const map = new Map();
+  [...existing, ...incoming].forEach(row => map.set(messageCacheKey(row), row));
+  return [...map.values()].sort((a, b) =>
+    String(b.created_at || "").localeCompare(String(a.created_at || "")));
+}
+async function fetchAllMessagePages(extraQuery = "") {
+  const collected = [];
+  let offset = 0;
+  while (true) {
+    const data = await apiRequest("/messages?" + (extraQuery ? extraQuery + "&" : "") +
+      "limit=1000&offset=" + offset);
+    const batch = data.data || data.messages || [];
+    collected.push(...batch);
+    if (batch.length < 1000) break;
+    offset += 1000;
+  }
+  return collected;
+}
+async function loadAllMessagesInBackground() {
+  if (messageSyncBusy) return;
+  messageSyncBusy = true;
+  try {
+    const rows = await fetchAllMessagePages();
+    allMessagesCache = mergeMessageRows(allMessagesCache, rows);
+    messages = allMessagesCache.slice();
+    allMessagesLoaded = true;
+    if ($("messageLoadStatus")) $("messageLoadStatus").textContent =
+      `All messages loaded: ${allMessagesCache.length.toLocaleString()} (1000 per batch)`;
+  } catch (error) {
+    console.error("Full message loading:", error);
+    if ($("messageLoadStatus")) $("messageLoadStatus").textContent = "Loading error: " + error.message;
+  } finally {
+    messageSyncBusy = false;
+  }
+}
+async function syncLatestMessagesInBackground() {
+  if (messageSyncBusy) return;
+  messageSyncBusy = true;
+  try {
+    const data = await apiRequest("/messages?limit=1000&offset=0");
+    const latest = data.data || data.messages || [];
+    allMessagesCache = mergeMessageRows(allMessagesCache, latest);
+    messages = allMessagesCache.slice();
+    if (!allMessagesLoaded && latest.length === 1000) {
+      let offset = 1000;
+      while (true) {
+        const page = await apiRequest("/messages?limit=1000&offset=" + offset);
+        const batch = page.data || page.messages || [];
+        allMessagesCache = mergeMessageRows(allMessagesCache, batch);
+        if (batch.length < 1000) break;
+        offset += 1000;
+      }
+      allMessagesLoaded = true;
+    } else if (latest.length < 1000) allMessagesLoaded = true;
+    if ($("messageLoadStatus")) $("messageLoadStatus").textContent =
+      `All messages loaded: ${allMessagesCache.length.toLocaleString()} (background sync active)`;
+  } catch (error) {
+    console.error("Background message sync:", error);
+  } finally {
+    messageSyncBusy = false;
+  }
+}
+ 
  
         <canvas id="liveMessageChart" height="100" aria-label="Daily incoming and outgoing message chart"></canvas>
  
@@ -1718,44 +1788,6 @@ let localContacts = [];
 let selectedChatNumber = "";
  
 let unreadChats = {};
-// Per-project unread state for WhatsApp-style incoming message highlighting.
-function unreadKey(project = currentProject) { return "ak_unread_incoming_" + project; }
-function readUnreadState(project = currentProject) {
-  try { return JSON.parse(localStorage.getItem(unreadKey(project)) || "{}"); } catch (_) { return {}; }
-}
-function saveUnreadState(state, project = currentProject) {
-  localStorage.setItem(unreadKey(project), JSON.stringify(state));
-}
-function incomingIdentity(m) {
-  return String(m.id || m.message_id || m.wamid || ((m.created_at || "") + "|" + (m.message || "")));
-}
-function updateUnreadCountBadge() {
-  const state = readUnreadState();
-  const count = Object.keys(state).filter(k => !k.endsWith("_seen")).reduce((n, k) => n + (Number(state[k]) || 0), 0);
-  if ($("unreadCount")) $("unreadCount").textContent = String(count);
-}
-function unreadForChat(chat) {
-  const incoming = chat.messages.filter(m => m.direction === "incoming");
-  if (!incoming.length) return 0;
-  const latest = incoming[incoming.length - 1];
-  const state = readUnreadState();
-  const seenKey = chat.phone + "_seen";
-  const latestId = incomingIdentity(latest);
-  const open = selectedChatNumber === chat.phone && document.querySelector(".view.active")?.id === "inbox";
-  if (open) { state[chat.phone] = 0; state[seenKey] = latestId; }
-  else if (state[seenKey] !== latestId) state[chat.phone] = Math.max(1, Number(state[chat.phone]) || 0);
-  saveUnreadState(state);
-  return Number(state[chat.phone]) || 0;
-}
-function markIncomingChatRead(phone, rows) {
-  const incoming = rows.filter(m => String(m.wa_id) === String(phone) && m.direction === "incoming")
-    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-  const state = readUnreadState();
-  state[phone] = 0;
-  if (incoming.length) state[phone + "_seen"] = incomingIdentity(incoming[incoming.length - 1]);
-  saveUnreadState(state);
-  updateUnreadCountBadge();
-}
  
 function showToast(message) {
  
@@ -2139,32 +2171,22 @@ async function loadPhoneNumbers() {
  
 }
  
-async function loadTemplates(phoneNumberId = "") {
+async function loadTemplates() {
  
   try {
  
-    // In Send Message, request templates for the selected phone number's WABA only.
-    const query = phoneNumberId
-      ? `?phoneNumberId=${encodeURIComponent(phoneNumberId)}`
-      : "";
-    const data = await apiRequest(`/templates${query}`);
+    const data = await apiRequest("/templates");
  
     templates = data.data || data.templates || [];
  
     renderTemplateTable();
  
     renderCampaignTemplateSelect();
-    updateCampaignTemplateFields();
  
-    const scopeText = phoneNumberId ? " for selected WhatsApp number" : "";
-    setStatus("templateStatus", `${templates.length} templates loaded${scopeText}.`);
+    setStatus("templateStatus", `${templates.length} templates loaded.`);
  
   } catch (error) {
  
-    templates = [];
-    renderTemplateTable();
-    renderCampaignTemplateSelect();
-    updateCampaignTemplateFields();
     setStatus("templateStatus", error.message);
  
   }
@@ -2328,23 +2350,17 @@ $("campaignTemplate")?.addEventListener(
  
 );
  
-// Changing the WhatsApp number reloads only that number's WABA templates.
-$("sendNumber")?.addEventListener("change", async () => {
-  const select = $("campaignTemplate");
-  if (select) select.innerHTML = '<option value="">Loading templates for selected number...</option>';
-  templates = [];
-  updateCampaignTemplateFields();
-  await loadTemplates($("sendNumber")?.value || "");
-});
- 
 async function loadCampaignData() {
  
   try {
  
-    // Load numbers first so the template request is scoped to the selected number.
-    await loadPhoneNumbers();
-    const selectedPhoneNumberId = $("sendNumber")?.value || "";
-    await loadTemplates(selectedPhoneNumberId);
+    await Promise.all([
+ 
+      loadPhoneNumbers(),
+ 
+      loadTemplates()
+ 
+    ]);
  
   } catch (error) {
  
@@ -2860,7 +2876,7 @@ async function refreshDashboard() {
  
       apiRequest("/phone-numbers"),
  
-      apiRequest("/messages?limit=1000")
+      Promise.resolve({ data: allMessagesCache })
  
     ]);
  
@@ -2872,7 +2888,7 @@ async function refreshDashboard() {
  
     $("outgoingCount").textContent = totals.outgoing || 0;
  
-    const rows = messageData.data || messageData.messages || [];
+    const rows = allMessagesCache;
  
     const contacts = new Set(rows.map((row) => row.wa_id));
  
@@ -3054,9 +3070,8 @@ async function loadMessages() {
  
   try {
  
-    const data = await apiRequest("/messages?limit=1000");
- 
-    messages = data.data || data.messages || [];
+    if (!allMessagesLoaded) await loadAllMessagesInBackground();
+    messages = allMessagesCache.slice();
  
     renderMessageHistory();
  
@@ -3154,25 +3169,40 @@ async function loadChats() {
  
   try {
  
-    const data = await apiRequest("/messages?limit=1000");
- 
-    const rows = data.data || data.messages || [];
+    if (!allMessagesLoaded) await loadAllMessagesInBackground();
+    const rows = allMessagesCache.slice();
  
     const chats = groupChats(rows);
  
     $("chatList").innerHTML = chats.map((chat) => {
+ 
       const last = chat.messages[0];
-      const unread = unreadForChat(chat);
+ 
       return `
-        <div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""} ${unread ? "has-unread" : ""}"
+ 
+        <div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""}"
+ 
           data-phone="${escapeHTML(chat.phone)}">
-          <b>${escapeHTML(chat.name)} ${unread ? `<span class="unread-badge">${unread} NEW</span>` : ""}</b>
-          <span class="preview-text">${escapeHTML(last?.message || "")}</span>
-          <span class="small">${escapeHTML(chat.phone)}</span>
+ 
+          <b>${escapeHTML(chat.name)}</b>
+ 
+          <span class="preview-text">
+ 
+            ${escapeHTML(last?.message || "")}
+ 
+          </span>
+ 
+          <span class="small">
+ 
+            ${escapeHTML(chat.phone)}
+ 
+          </span>
+ 
         </div>
+ 
       `;
+ 
     }).join("") || "No conversations found.";
-    updateUnreadCountBadge();
  
     document.querySelectorAll(".chat-contact[data-phone]").forEach((item) => {
  
@@ -3180,7 +3210,6 @@ async function loadChats() {
  
         selectedChatNumber = item.dataset.phone;
  
-        markIncomingChatRead(selectedChatNumber, rows);
         renderChatHistory(rows, selectedChatNumber);
  
         $("chatLayout").classList.add("chat-open");
@@ -3361,26 +3390,23 @@ async function loadIncoming2() {
  
   try {
  
-    const data = await apiRequest("/messages?direction=incoming&limit=1000");
- 
-    const rows = data.data || data.messages || [];
- 
+    if (!allMessagesLoaded) await loadAllMessagesInBackground();
+    const rows = allMessagesCache.filter(row => row.direction === "incoming");
     const grouped = groupChats(rows);
  
     $("incoming2List").innerHTML = grouped.map((chat) => {
  
       const last = chat.messages[0];
-      const unread = unreadForChat(chat);
  
       return `
  
-        <button type="button" class="incoming2-item" ${unread ? "has-unread" : ""}
+        <button type="button" class="incoming2-item"
  
           data-phone="${escapeHTML(chat.phone)}">
  
           <b>${escapeHTML(chat.name)}</b>
  
-          <span class="new-tag">${unread ? `${unread} NEW` : "INCOMING"}</span>
+          <span class="new-tag">INCOMING</span>
  
           <span class="preview-text">
  
@@ -3402,17 +3428,7 @@ async function loadIncoming2() {
  
         const phone = item.dataset.phone;
  
-        const full = await apiRequest(
- 
-          "/messages?phone=" + encodeURIComponent(phone) + "&limit=1000"
- 
-        );
- 
-        const history = full.data || full.messages || [];
-        markIncomingChatRead(phone, history);
-        item.classList.remove("has-unread");
-        const newTag = item.querySelector(".new-tag");
-        if (newTag) newTag.textContent = "INCOMING";
+        const history = await fetchAllMessagePages("phone=" + encodeURIComponent(phone));
  
         $("incoming2Title").textContent = phone;
  
@@ -3990,11 +4006,11 @@ async function initializeDashboard() {
  
       loadTemplates(),
  
-      refreshDashboard(),
- 
-      loadMessages()
+      loadAllMessagesInBackground()
  
     ]);
+    await refreshDashboard();
+    await loadMessages();
  
   } catch (error) {
  
@@ -4006,33 +4022,17 @@ async function initializeDashboard() {
  
 initializeDashboard();
  
-/* Automatic refresh every 3 seconds */
- 
-setInterval(() => {
- 
-  const activePage =
- 
-    document.querySelector(".view.active")?.id;
- 
-  if (activePage === "dashboard") {
- 
-    refreshDashboard();
- 
-  }
- 
-  if (activePage === "inbox") {
- 
-    loadChats();
- 
-  }
- 
-  if (activePage === "incoming2") {
- 
-    loadIncoming2();
- 
-  }
- 
-}, 3000);
+/* Background live sync: runs regardless of the active dashboard page. */
+setInterval(async () => {
+  if (document.visibilityState === "hidden") return;
+  await syncLatestMessagesInBackground();
+  await refreshDashboard();
+  const activePage = document.querySelector(".view.active")?.id;
+  if (activePage === "inbox") loadChats();
+  if (activePage === "incoming2") loadIncoming2();
+  if (activePage === "reports") loadMessages();
+  if (activePage === "incominghistory") loadIncomingHistory();
+}, 5000);
  
 </script>
  
