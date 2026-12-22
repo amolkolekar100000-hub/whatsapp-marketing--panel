@@ -4167,9 +4167,18 @@ setInterval(async () => {
     } else if (activePage === "inbox" && liveChatFullyLoaded && !liveChatLoading) {
       const added = await pollLatestMessages(liveChatRows, "", projectAtStart);
       if (added && currentProject === projectAtStart) renderLiveChatList(liveChatRows);
-    } else if (activePage === "incoming2" && incoming2FullyLoaded && !incoming2Loading) {
+    } else if (activePage === "incoming2" && !incoming2Loading) {
+      // Always check the newest incoming messages while Live Chat 2 is open.
+      // Do not wait for the historical list to be marked fully loaded.
       const added = await pollLatestMessages(incoming2Rows, "incoming", projectAtStart);
-      if (added && currentProject === projectAtStart) renderIncoming2List(incoming2Rows);
+      if (currentProject === projectAtStart) {
+        if (added) renderIncoming2List(incoming2Rows);
+        const stamp = new Date().toLocaleTimeString("en-IN", {
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+        });
+        setStatus("incoming2Status",
+          `Incoming messages only · ${incoming2Rows.length.toLocaleString("en-IN")} messages · checked ${stamp} · auto-refresh every 3 seconds`);
+      }
     } else if (activePage === "incominghistory" && !incomingHistoryLoading) {
       await loadIncomingHistory();
     }
