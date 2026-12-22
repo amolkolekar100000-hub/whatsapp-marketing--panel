@@ -651,6 +651,7 @@ td, th {
 .incoming2-item.selected { background:#dbeafe; box-shadow:inset 4px 0 #2563eb; }
  
 .incoming2-item .new-tag { display:inline-block; margin-left:6px; padding:2px 6px; border-radius:8px; background:#2563eb; color:#fff; font-size:10px; font-weight:bold; }
+.incoming2-date-time { display:block; margin-top:2px; color:#65746e; font-size:13px; font-weight:400; }
  
 .incoming2-main { display:flex; flex-direction:column; min-width:0; min-height:0; background:#efeae2; }
  
@@ -3454,12 +3455,29 @@ async function loadIncoming2(reset = true) {
   }
 }
  
+function incoming2DisplayTime(message) {
+  if (!message) return "Date/time unavailable";
+  const raw = message.created_at || message.timestamp || message.time || "";
+  if (!raw) return "Date/time unavailable";
+  let date = new Date(raw);
+  if (Number.isNaN(date.getTime()) && /^\d+$/.test(String(raw))) {
+    const value = Number(raw);
+    date = new Date(value < 1e12 ? value * 1000 : value);
+  }
+  if (Number.isNaN(date.getTime())) return String(raw);
+  return date.toLocaleString("en-IN", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hour12: true
+  });
+}
+ 
 function renderIncoming2List(rows) {
   const grouped = groupChats(rows);
   $("incoming2List").innerHTML = grouped.map(chat => {
     const last = chat.messages[0];
     const unread = getUnreadPhones(rows).has(chat.phone);
-    return `<button type="button" class="incoming2-item ${unread ? "has-unread" : ""}" data-phone="${escapeHTML(chat.phone)}"><b>${escapeHTML(chat.name)}</b><span class="new-tag">${unread ? "UNREAD" : "INCOMING"}</span><span class="preview-text">${escapeHTML(last?.message || "")}</span><span class="small">${escapeHTML(chat.phone)}</span></button>`;
+    const receivedAt = incoming2DisplayTime(last);
+    return `<button type="button" class="incoming2-item ${unread ? "has-unread" : ""}" data-phone="${escapeHTML(chat.phone)}"><b>${escapeHTML(chat.name)}</b><span class="new-tag">${unread ? "UNREAD" : "INCOMING"}</span><span class="preview-text">${escapeHTML(last?.message || "")}</span><span class="small">${escapeHTML(chat.phone)}</span><span class="incoming2-date-time">${escapeHTML(receivedAt)}</span></button>`;
   }).join("") || "No incoming messages.";
   document.querySelectorAll(".incoming2-item").forEach(item => {
     item.addEventListener("click", async () => {
