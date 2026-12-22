@@ -3242,7 +3242,7 @@ function renderLiveChatList(rows) {
   $("chatList").innerHTML = chats.map(chat => {
     const last = chat.messages[0];
     const unread = unreadPhones.has(chat.phone);
-    return `<div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""} ${unread ? "has-unread" : ""}" data-phone="${escapeHTML(chat.phone)}"><b>${escapeHTML(chat.name)} ${unread ? '<span class="unread-badge">NEW</span>' : ""}</b><span class="preview-text">${escapeHTML(last?.message || "")}</span><span class="small">${escapeHTML(chat.phone)}</span></div>`;
+    return `<div class="chat-contact ${selectedChatNumber === chat.phone ? "selected" : ""} ${unread ? "has-unread" : ""}" data-phone="${escapeHTML(chat.phone)}"><b>${escapeHTML(chat.name)} ${unread ? '<span class="unread-badge">NEW</span>' : ""}</b><span class="preview-text">${escapeHTML(last?.message || "")}</span><span class="small">${escapeHTML(chat.phone)}</span><span class="incoming2-date-time">${escapeHTML(incoming2DisplayTime(last))}</span></div>`;
   }).join("") || "No conversations found.";
   document.querySelectorAll(".chat-contact[data-phone]").forEach(item => {
     item.addEventListener("click", async () => {
@@ -3274,7 +3274,7 @@ function renderChatHistory(rows, phone) {
  
       <div class="small">
  
-        ${escapeHTML(message.created_at || "")}
+        ${escapeHTML(incoming2DisplayTime(message))}
  
         ${escapeHTML(message.status || "")}
  
@@ -3488,7 +3488,11 @@ function renderIncoming2List(rows) {
         const full = await apiRequest("/messages?phone=" + encodeURIComponent(phone) + "&limit=1000");
         const history = full.data || full.messages || [];
         $("incoming2Title").textContent = phone;
-        $("incoming2History").innerHTML = history.sort((a,b) => String(a.created_at).localeCompare(String(b.created_at))).map(message => `<div class="incoming2-bubble ${message.direction === "outgoing" ? "out" : ""} ${isUnreadIncoming(message) ? "unread-incoming" : ""}">${escapeHTML(message.message || "")}<div class="small">${escapeHTML(message.created_at || "")}</div></div>`).join("");
+        $("incoming2History").innerHTML = history.sort((a,b) => {
+          const ta = new Date(a.created_at || a.timestamp || a.time || 0).getTime() || 0;
+          const tb = new Date(b.created_at || b.timestamp || b.time || 0).getTime() || 0;
+          return ta - tb;
+        }).map(message => `<div class="incoming2-bubble ${message.direction === "outgoing" ? "out" : ""} ${isUnreadIncoming(message) ? "unread-incoming" : ""}">${escapeHTML(message.message || "")}<div class="small">${escapeHTML(incoming2DisplayTime(message))}</div></div>`).join("");
         $("incoming2Detail").textContent = "Incoming message history: " + phone;
         $("incoming2Layout").classList.add("chat-open");
         selectedChatNumber = phone;
@@ -4164,9 +4168,17 @@ setInterval(async () => {
   try {
     if (activePage === "dashboard") {
       await refreshDashboard(); // includes live incoming/outgoing chart data
-    } else if (activePage === "inbox" && liveChatFullyLoaded && !liveChatLoading) {
+    } else if (activePage === "inbox" && !liveChatLoading) {
+      // Poll newest messages every 3 seconds, even while older history is still loading.
       const added = await pollLatestMessages(liveChatRows, "", projectAtStart);
-      if (added && currentProject === projectAtStart) renderLiveChatList(liveChatRows);
+      if (currentProject === projectAtStart) {
+        if (added) renderLiveChatList(liveChatRows);
+        const stamp = new Date().toLocaleTimeString("en-IN", {
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+        });
+        setStatus("chatStatus",
+          `Live Chat · ${liveChatRows.length.toLocaleString("en-IN")} messages · checked ${stamp} · auto-refresh every 3 seconds`);
+      }
     } else if (activePage === "incoming2" && !incoming2Loading) {
       // Always check the newest incoming messages while Live Chat 2 is open.
       // Do not wait for the historical list to be marked fully loaded.
