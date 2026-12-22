@@ -4168,8 +4168,9 @@ setInterval(async () => {
   try {
     if (activePage === "dashboard") {
       await refreshDashboard(); // includes live incoming/outgoing chart data
-    } else if (activePage === "inbox" && !liveChatLoading) {
-      // Poll newest messages every 3 seconds, even while older history is still loading.
+    } else if (activePage === "inbox") {
+      // Poll newest messages every 3 seconds, including while older history is loading.
+      // Historical pagination uses its own offset, so new rows can be merged safely.
       const added = await pollLatestMessages(liveChatRows, "", projectAtStart);
       if (currentProject === projectAtStart) {
         if (added) renderLiveChatList(liveChatRows);
