@@ -770,6 +770,16 @@ td, th {
   border:1px solid #86efac !important; border-left:4px solid #16a34a !important;
 }
  
+ 
+/* Added campaign monitor; existing dashboard styling and pages remain unchanged. */
+.campaign-monitor{border:1px solid #86d5a0;background:#f4fff7;margin-top:14px;padding:14px;border-radius:11px}
+.campaign-monitor .campaign-stat{padding:12px;border:1px solid #d8e4e0;border-radius:9px;background:#fff}
+.campaign-monitor .campaign-stat strong{display:block;font-size:25px;margin-top:5px}
+.campaign-progress{height:12px;background:#dce5e0;border-radius:20px;overflow:hidden;margin:8px 0 12px}
+.campaign-progress>span{display:block;height:100%;width:0;background:#16a34a;transition:width .3s}
+.campaign-monitor .table-wrap{max-height:300px;overflow:auto}
+.campaign-monitor .campaign-failed{background:#fff0f0}
+ 
 </style>
  
 </head>
@@ -997,6 +1007,22 @@ td, th {
         <div class="status" id="campaignStatus">Ready.</div>
  
         <pre class="status" id="sendResult"></pre>
+        <section class="campaign-monitor" id="campaignMonitor" aria-live="polite">
+          <h3 id="campaignLiveTitle">Campaign Live Report</h3>
+          <div class="small" id="campaignLiveMeta">No background campaign loaded.</div>
+          <div class="cards" style="margin:12px 0">
+            <div class="campaign-stat">Total Messages<strong id="campaignTotal">0</strong></div>
+            <div class="campaign-stat">Successfully Sent<strong id="campaignSent" style="color:#16803c">0</strong></div>
+            <div class="campaign-stat">Pending / Retry<strong id="campaignPending">0</strong></div>
+            <div class="campaign-stat">Failed<strong id="campaignFailed" style="color:#b42318">0</strong></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Campaign Progress</b><b id="campaignPercent">0%</b></div>
+          <div class="campaign-progress"><span id="campaignProgressBar"></span></div>
+          <div class="small" id="campaignLiveSpeed">Server background queue: waiting</div>
+          <button type="button" id="stopCampaignButton" class="danger" disabled>Stop Campaign</button>
+          <h4>Live Message Status (Latest)</h4>
+          <div class="table-wrap"><table><thead><tr><th>Number</th><th>Status</th><th>Message ID / Error</th><th>Updated</th></tr></thead><tbody id="campaignLiveRows"><tr><td colspan="4">No campaign activity yet.</td></tr></tbody></table></div>
+        </section>
  
       </div>
  
@@ -2007,7 +2033,7 @@ function showPage(page) {
  
   if (page === "dashboard") refreshDashboard();
  
-  if (page === "campaigns") loadCampaignData();
+  if (page === "campaigns") { loadCampaignData(); refreshBackgroundCampaign(); }
  
   if (page === "inbox") loadChats();
  
@@ -2550,145 +2576,108 @@ async function uploadTemplateHeaderMedia(file, phoneNumberId, format) {
  
 ===================================== */
  
-async function sendCampaign(testOnly = false) {
- 
-  const template = getSelectedTemplate();
- 
-  if (!template) {
- 
-    showToast("Select an approved template.");
- 
-    return;
- 
-  }
- 
-  if (!$("consent").checked) {
- 
-    showToast("Confirm recipient opt-in before sending.");
- 
-    return;
- 
-  }
- 
-  const numbers = $("recipients").value
- 
-    .split(/[\n,;]+/)
- 
-    .map((number) => number.replace(/\D/g, ""))
- 
-    .filter((number) => number.length >= 10 && number.length <= 15);
- 
-  if (!numbers.length) {
- 
-    showToast("Enter a valid recipient number.");
- 
-    return;
- 
-  }
- 
-  const targets = testOnly ? [numbers[0]] : numbers;
- 
-  if (!testOnly && !confirm(`Send campaign to ${targets.length} recipients?`)) {
- 
-    return;
- 
-  }
- 
-  $("sendTestButton").disabled = true;
- 
-  $("startCampaignButton").disabled = true;
- 
-  let success = 0;
- 
-  let failed = 0;
- 
-  const results = [];
- 
-  try {
- 
-    for (let index = 0; index < targets.length; index++) {
- 
-      const number = targets[index];
- 
-      try {
- 
-        setStatus(
- 
-          "campaignStatus",
- 
-          `Sending ${index + 1}/${targets.length} — Success: ${success}, Failed: ${failed}`
- 
-        );
- 
-        const result = isCarouselTemplate(template)
- 
-          ? await sendCarouselMessage(number)
- 
-          : await sendNormalTemplate(number);
- 
-        success++;
- 
-        results.push({
- 
-          number,
- 
-          status: "SUCCESS",
- 
-          messageId: result.messageId || ""
- 
-        });
- 
-      } catch (error) {
- 
-        failed++;
- 
-        results.push({
- 
-          number,
- 
-          status: "FAILED",
- 
-          error: error.message
- 
-        });
- 
-      }
- 
-      $("sendResult").textContent =
- 
-        JSON.stringify(results, null, 2);
- 
-      if (index < targets.length - 1) {
- 
-        await new Promise((resolve) => setTimeout(resolve, 1000));
- 
-      }
- 
-    }
- 
-    setStatus(
- 
-      "campaignStatus",
- 
-      `Campaign completed. Success: ${success}, Failed: ${failed}`
- 
-    );
- 
-    showToast(`Campaign completed: ${success} success, ${failed} failed.`);
- 
-  } finally {
- 
-    $("sendTestButton").disabled = false;
- 
-    $("startCampaignButton").disabled = false;
- 
-  }
- 
+let activeBackgroundCampaignId = '';
+let campaignPollTimer = null;
+ 
+function renderCampaignLiveReport(data) {
+  if (!data?.campaign) return;
+  const c = data.counts || {};
+  const total = Number(c.total || data.campaign.total || 0);
+  const sent = Number(c.sent || 0);
+  const failed = Number(c.failed || 0);
+  const pending = Number(c.pending || 0) + Number(c.retry || 0);
+  const done = sent + failed;
+  const pct = total ? Math.min(100, done / total * 100) : 0;
+  $('campaignTotal').textContent = total;
+  $('campaignSent').textContent = sent;
+  $('campaignPending').textContent = pending;
+  $('campaignFailed').textContent = failed;
+  $('campaignPercent').textContent = `${pct.toFixed(1)}% (${done} / ${total})`;
+  $('campaignProgressBar').style.width = `${pct}%`;
+  $('campaignLiveTitle').textContent = `Campaign ${data.campaign.status || 'running'}`;
+  $('campaignLiveMeta').textContent = `Campaign ID: ${data.campaign.id} | Project: ${data.campaign.project} | Started: ${new Date(data.campaign.created_at).toLocaleString()}`;
+  $('campaignLiveSpeed').textContent = `Background Sending: Server Queue | Auto Retry: ON for temporary API errors | Last Update: ${new Date().toLocaleTimeString()}`;
+  $('stopCampaignButton').disabled = !['queued','running'].includes(String(data.campaign.status));
+  const rows = data.items || [];
+  $('campaignLiveRows').innerHTML = rows.length ? rows.map(row => `<tr class="${row.status === 'failed' ? 'campaign-failed' : ''}"><td>${escapeHTML(row.recipient)}</td><td>${escapeHTML(String(row.status || '').toUpperCase())}</td><td>${escapeHTML(row.message_id || row.error || '')}</td><td>${escapeHTML(row.updated_at ? new Date(row.updated_at).toLocaleString() : '')}</td></tr>`).join('') : '<tr><td colspan="4">No recipient status yet.</td></tr>';
+  $('sendResult').textContent = JSON.stringify(rows, null, 2);
 }
  
-$("sendTestButton")?.addEventListener("click", () => sendCampaign(true));
+async function refreshBackgroundCampaign() {
+  try {
+    const suffix = activeBackgroundCampaignId ? `?campaignId=${encodeURIComponent(activeBackgroundCampaignId)}` : '';
+    const data = await apiRequest('/campaign/status' + suffix);
+    if (data.campaign) {
+      activeBackgroundCampaignId = data.campaign.id;
+      renderCampaignLiveReport(data);
+      if (!['queued','running'].includes(String(data.campaign.status))) {
+        if (campaignPollTimer) clearInterval(campaignPollTimer);
+        campaignPollTimer = null;
+      }
+    }
+  } catch (error) { console.warn('Campaign status refresh:', error.message); }
+}
  
-$("startCampaignButton")?.addEventListener("click", () => sendCampaign(false));
+async function sendCampaign(testOnly = false) {
+  const template = getSelectedTemplate();
+  if (!template) { showToast('Select an approved template.'); return; }
+  if (!$('consent').checked) { showToast('Confirm recipient opt-in before sending.'); return; }
+  const numbers = [...new Set($('recipients').value.split(/[\n,;]+/).map(number => number.replace(/\D/g, '')).filter(number => number.length >= 10 && number.length <= 15))];
+  if (!numbers.length) { showToast('Enter a valid recipient number.'); return; }
+  const targets = testOnly ? [numbers[0]] : numbers;
+  if (!testOnly && !confirm(`Queue campaign to ${targets.length} unique recipients? It will continue on the server after this page closes.`)) return;
+  $('sendTestButton').disabled = true; $('startCampaignButton').disabled = true;
+  try {
+    const phoneNumberId = $('sendNumber')?.value;
+    if (!phoneNumberId) throw new Error('Select a WhatsApp Business number.');
+    let variables = [];
+    let headerImageId = ''; let headerVideoId = ''; let carouselMediaIds = [];
+    if (isCarouselTemplate(template)) {
+      const files = getCarouselFiles();
+      if (files.some(file => !file)) throw new Error(`Select all ${files.length} Carousel images.`);
+      for (let i=0;i<files.length;i++) { setStatus('campaignStatus', `Uploading shared Carousel image ${i+1}/${files.length}...`); carouselMediaIds.push(await uploadCarouselImage(files[i], phoneNumberId)); }
+    } else {
+      const body = (template.components || []).find(component => String(component.type || '').toUpperCase() === 'BODY');
+      const matches = [...String(body?.text || '').matchAll(/\{\{\s*(\d+)\s*\}\}/g)];
+      const count = matches.reduce((max,match) => Math.max(max,Number(match[1])),0);
+      for (let i=1;i<=count;i++) { const value = $('variable'+i)?.value || ''; if (!value.trim()) throw new Error(`Fill Variable {{${i}}}.`); variables.push(value); }
+      const format = getTemplateHeaderFormat(template);
+      if (format === 'IMAGE' || format === 'VIDEO') {
+        const file = $('templateHeaderMediaFile')?.files?.[0];
+        if (!file) throw new Error(`Select the ${format.toLowerCase()} header.`);
+        setStatus('campaignStatus', `Uploading shared ${format.toLowerCase()} header...`);
+        const mediaId = await uploadTemplateHeaderMedia(file, phoneNumberId, format);
+        if (format === 'IMAGE') headerImageId = mediaId; else headerVideoId = mediaId;
+      }
+    }
+    if (testOnly) {
+      const result = isCarouselTemplate(template) ? await sendCarouselMessage(targets[0]) : await sendNormalTemplate(targets[0]);
+      setStatus('campaignStatus', `Test accepted by Meta for ${targets[0]}.`);
+      $('sendResult').textContent = JSON.stringify([{number:targets[0],status:'SUCCESS',messageId:result.messageId || ''}],null,2);
+      showToast('Test message accepted by Meta.');
+      return;
+    }
+    setStatus('campaignStatus', 'Saving recipients to secure server-side campaign queue...');
+    const result = await apiRequest('/campaign/start', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ project:currentProject, phoneNumberId, templateName:template.name, language:template.language, variables, headerImageId, headerVideoId, carouselMediaIds, recipients:targets }) });
+    activeBackgroundCampaignId = result.campaignId;
+    setStatus('campaignStatus', `Campaign queued on server. ${result.total} recipients saved. It continues if you close this page.`);
+    showToast(`Campaign queued: ${result.total} recipients.`);
+    await refreshBackgroundCampaign();
+    if (campaignPollTimer) clearInterval(campaignPollTimer);
+    campaignPollTimer = setInterval(refreshBackgroundCampaign, 2500);
+  } catch (error) {
+    setStatus('campaignStatus', error.message); showToast(error.message);
+  } finally {
+    $('sendTestButton').disabled = false; $('startCampaignButton').disabled = false;
+  }
+}
+ 
+$('stopCampaignButton')?.addEventListener('click', async () => {
+  if (!activeBackgroundCampaignId || !confirm('Stop this campaign? Already sent messages cannot be recalled.')) return;
+  try { await apiRequest('/campaign/stop', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({campaignId:activeBackgroundCampaignId})}); await refreshBackgroundCampaign(); showToast('Campaign stop requested.'); } catch(error) { showToast(error.message); }
+});
+$('sendTestButton')?.addEventListener('click', () => sendCampaign(true));
+$('startCampaignButton')?.addEventListener('click', () => sendCampaign(false));
  
 /* =====================================
  
@@ -4202,8 +4191,13 @@ setInterval(async () => {
   }
 }, 3000);
  
+// Restore the latest server-side campaign after reopening the dashboard.
+refreshBackgroundCampaign();
+setInterval(() => { if (activeBackgroundCampaignId) refreshBackgroundCampaign(); }, 5000);
 </script>
  
 </body>
  
 </html>
+
+
