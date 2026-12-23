@@ -890,6 +890,26 @@ td, th {
  
       </div>
  
+      <div class="panel" id="billingManagementPanel">
+        <h3>WhatsApp Billing Management</h3>
+        <p class="small">Selected Project चे WhatsApp नंबर, Quality Rating, Messaging Limit, मागील 24 तासांचा वापर आणि Meta Billing.</p>
+        <div id="billingProjectName" class="status">Project: New Launch</div>
+        <div id="billingNumberDetails" class="status">WhatsApp number आणि Quality तपासत आहे...</div>
+        <button type="button" id="openMetaBillingButton">ADD AMOUNT — Open Meta Billing</button>
+        <div class="notice" style="margin-top:10px">
+          Payment Meta च्या अधिकृत Billing पेजवरच करा. Dashboard मधील Recharge History ही manually केलेली नोंद आहे; ती Meta balance नाही.
+        </div>
+        <h4 style="margin-top:16px">Recharge History (Manual Record)</h4>
+        <label for="billingRechargeAmount">Amount Added (₹)</label>
+        <input id="billingRechargeAmount" type="number" min="1" step="0.01" placeholder="उदा. 1000">
+        <label for="billingRechargeNote">Note / Transaction Reference (Optional)</label>
+        <input id="billingRechargeNote" type="text" maxlength="120" placeholder="उदा. UPI transaction reference">
+        <button type="button" id="saveBillingRechargeButton">Save Recharge Entry</button>
+        <div id="billingRechargeStatus" class="status">No recharge entry added yet.</div>
+        <div id="billingRechargeHistory" class="small"></div>
+      </div>
+ 
+ 
       <div class="panel">
  
         <h3>Live Message Chart</h3>
@@ -1689,24 +1709,6 @@ td, th {
       </div>
  
  
-      <div class="panel" id="billingManagementPanel">
-        <h3>WhatsApp Billing Management</h3>
-        <p class="small">Selected Project चा WhatsApp नंबर, Quality आणि Meta Billing उघडण्यासाठी.</p>
-        <div id="billingProjectName" class="status">Project: New Launch</div>
-        <div id="billingNumberDetails" class="status">WhatsApp number आणि Quality तपासत आहे...</div>
-        <button type="button" id="openMetaBillingButton">ADD AMOUNT — Open Meta Billing</button>
-        <div class="notice" style="margin-top:10px">
-          Payment Meta च्या अधिकृत Billing पेजवरच करा. Dashboard मधील Recharge History ही manually केलेली नोंद आहे; ती Meta balance नाही.
-        </div>
-        <h4 style="margin-top:16px">Recharge History (Manual Record)</h4>
-        <label for="billingRechargeAmount">Amount Added (₹)</label>
-        <input id="billingRechargeAmount" type="number" min="1" step="0.01" placeholder="उदा. 1000">
-        <label for="billingRechargeNote">Note / Transaction Reference (Optional)</label>
-        <input id="billingRechargeNote" type="text" maxlength="120" placeholder="उदा. UPI transaction reference">
-        <button type="button" id="saveBillingRechargeButton">Save Recharge Entry</button>
-        <div id="billingRechargeStatus" class="status">No recharge entry added yet.</div>
-        <div id="billingRechargeHistory" class="small"></div>
-      </div>
  
       <div class="panel">
  
