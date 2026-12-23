@@ -1688,6 +1688,26 @@ td, th {
  
       </div>
  
+ 
+      <div class="panel" id="billingManagementPanel">
+        <h3>WhatsApp Billing Management</h3>
+        <p class="small">Selected Project चा WhatsApp नंबर, Quality आणि Meta Billing उघडण्यासाठी.</p>
+        <div id="billingProjectName" class="status">Project: New Launch</div>
+        <div id="billingNumberDetails" class="status">WhatsApp number आणि Quality तपासत आहे...</div>
+        <button type="button" id="openMetaBillingButton">ADD AMOUNT — Open Meta Billing</button>
+        <div class="notice" style="margin-top:10px">
+          Payment Meta च्या अधिकृत Billing पेजवरच करा. Dashboard मधील Recharge History ही manually केलेली नोंद आहे; ती Meta balance नाही.
+        </div>
+        <h4 style="margin-top:16px">Recharge History (Manual Record)</h4>
+        <label for="billingRechargeAmount">Amount Added (₹)</label>
+        <input id="billingRechargeAmount" type="number" min="1" step="0.01" placeholder="उदा. 1000">
+        <label for="billingRechargeNote">Note / Transaction Reference (Optional)</label>
+        <input id="billingRechargeNote" type="text" maxlength="120" placeholder="उदा. UPI transaction reference">
+        <button type="button" id="saveBillingRechargeButton">Save Recharge Entry</button>
+        <div id="billingRechargeStatus" class="status">No recharge entry added yet.</div>
+        <div id="billingRechargeHistory" class="small"></div>
+      </div>
+ 
       <div class="panel">
  
         <h3>API Information</h3>
@@ -4145,7 +4165,90 @@ async function initializeDashboard() {
  
 }
  
+ 
+// Billing UI: uses the selected project's existing Worker /phone-numbers endpoint.
+// Meta payments are completed on Meta's own billing page; this local history is a manual record.
+function billingStorageKey(project = currentProject) {
+  return "ak_billing_recharge_history_" + project;
+}
+function renderBillingHistory() {
+  const host = $("billingRechargeHistory");
+  if (!host) return;
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem(billingStorageKey()) || "[]"); } catch (_) {}
+  host.innerHTML = rows.length
+    ? rows.slice().reverse().map(row =>
+        `<div class="number-row"><b>₹${Number(row.amount).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2})}</b> — ${escapeHTML(row.date)}<br><span class="small">${escapeHTML(row.note || "No reference added")}</span></div>`
+      ).join("")
+    : "No recharge entries saved for this project.";
+}
+async function refreshBillingProjectInfo() {
+  const projectLabel = $("billingProjectName");
+  const details = $("billingNumberDetails");
+  if (!projectLabel || !details) return;
+  projectLabel.textContent = "Project: " + currentProject;
+  details.textContent = "Loading WhatsApp number, Quality and messaging limit...";
+  renderBillingHistory();
+  try {
+    const result = await apiRequest("/phone-numbers", {}, currentProject);
+    const numbers = result.data || result.phoneNumbers || [];
+    if (!numbers.length) {
+      details.textContent = "या Project साठी WhatsApp नंबर सापडला नाही. Project Worker URL आणि WABA settings तपासा.";
+      return;
+    }
+    details.innerHTML = numbers.map(number => {
+      const quality = String(number.qualityRating || "UNKNOWN").toUpperCase();
+      const color = quality === "GREEN" ? "#16803c" : quality === "YELLOW" ? "#a66a00" : quality === "RED" ? "#c62828" : "#666";
+      const tier = String(number.messagingLimit || "").toUpperCase();
+      const tierMap = { TIER_50: 50, TIER_250: 250, TIER_2K: 2000, TIER_10K: 10000, TIER_100K: 100000 };
+      const limit = tier === "TIER_UNLIMITED" ? Infinity : (tierMap[tier] || null);
+      const used = number.usage24h !== null && number.usage24h !== undefined && Number.isFinite(Number(number.usage24h)) ? Number(number.usage24h) : null;
+      const remaining = limit === Infinity ? Infinity : (limit !== null && used !== null ? Math.max(0, limit - used) : null);
+      const percent = limit && limit !== Infinity && used !== null ? Math.min(100, Math.round(used / limit * 100)) : 0;
+      const limitText = limit === Infinity ? "Unlimited" : (limit ? limit.toLocaleString("en-IN") : "Meta कडून उपलब्ध नाही");
+      const usedText = used === null ? "Usage उपलब्ध नाही" : used.toLocaleString("en-IN") + " / 24 तास (अंदाजे)";
+      const remainingText = remaining === Infinity ? "Unlimited" : (remaining === null ? "—" : remaining.toLocaleString("en-IN"));
+      return `<div class="number-row"><b>${escapeHTML(number.verifiedName || "WhatsApp")}</b><br>` +
+        `${escapeHTML(number.displayPhoneNumber || number.phoneNumberId || number.id || "")}<br>` +
+        `Quality: <strong style="color:${color}">${escapeHTML(quality)}</strong><br>` +
+        `Messaging Limit: <strong>${escapeHTML(limitText)}</strong><br>` +
+        `Used (last 24h): <strong>${escapeHTML(usedText)}</strong><br>` +
+        `Remaining (estimate): <strong>${escapeHTML(remainingText)}</strong><br>` +
+        (limit && limit !== Infinity && used !== null ? `<div style="height:8px;background:#e5e7eb;border-radius:8px;margin:7px 0;overflow:hidden"><div style="height:8px;width:${percent}%;background:${percent >= 90 ? '#dc2626' : percent >= 70 ? '#d97706' : '#16a34a'}"></div></div>` : "") +
+        `<span class="small">WABA ID: ${escapeHTML(number.wabaId || "Not returned by Worker")}<br>Limit portfolio level वर सर्व नंबरमध्ये share असते. Usage हा या Worker च्या D1 history वर आधारित अंदाज आहे; Meta चा exact live counter नाही.</span></div>`;
+    }).join("");
+  } catch (error) {
+    details.textContent = "Quality load झाले नाही: " + (error.message || "Worker connection error");
+  }
+}
+$("openMetaBillingButton")?.addEventListener("click", () => {
+  window.open("https://business.facebook.com/billing_hub/", "_blank", "noopener,noreferrer");
+});
+$("saveBillingRechargeButton")?.addEventListener("click", () => {
+  const amount = Number($("billingRechargeAmount")?.value || 0);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    setStatus("billingRechargeStatus", "कृपया योग्य Amount भरा.");
+    return;
+  }
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem(billingStorageKey()) || "[]"); } catch (_) {}
+  rows.push({
+    amount,
+    note: $("billingRechargeNote")?.value.trim() || "",
+    date: new Date().toLocaleString("en-IN")
+  });
+  localStorage.setItem(billingStorageKey(), JSON.stringify(rows));
+  $("billingRechargeAmount").value = "";
+  $("billingRechargeNote").value = "";
+  setStatus("billingRechargeStatus", "Recharge entry saved for " + currentProject + ".");
+  renderBillingHistory();
+});
+ 
+$("projectSelect")?.addEventListener("change", () => { refreshBillingProjectInfo(); });
+$("projectSettingsSelect")?.addEventListener("change", () => { const prior = currentProject; currentProject = $("projectSettingsSelect").value; refreshBillingProjectInfo().finally(() => { currentProject = prior; }); });
+ 
 initializeDashboard();
+setTimeout(() => refreshBillingProjectInfo(), 1200);
  
 /* Automatic refresh every 3 seconds without reloading the page. */
 let liveRefreshBusy = false;
@@ -4199,5 +4302,3 @@ setInterval(() => { if (activeBackgroundCampaignId) refreshBackgroundCampaign();
 </body>
  
 </html>
-
-
