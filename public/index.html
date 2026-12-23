@@ -891,34 +891,10 @@ td, th {
       </div>
  
       <div class="panel" id="billingManagementPanel">
-        <h3>WhatsApp Billing Management</h3>
-        <p class="small">Selected Project चे WhatsApp नंबर, Quality Rating, Messaging Limit, मागील 24 तासांचा वापर आणि Meta Billing.</p>
+        <h3>WhatsApp Quality & Messaging Limit</h3>
+        <p class="small">Selected Project चे WhatsApp नंबर, Quality Rating, Messaging Limit आणि मागील 24 तासांचा वापर.</p>
         <div id="billingProjectName" class="status">Project: New Launch</div>
         <div id="billingNumberDetails" class="status">WhatsApp number आणि Quality तपासत आहे...</div>
-        <h4 style="margin-top:14px">1. WhatsApp Number / Account निवडा</h4>
-        <div id="billingAccountNumbers" class="status">Account numbers loading...</div>
-        <div id="billingSelectedAccount" class="status">निवडलेला नंबर: अजून निवडलेला नाही</div>
-        <h4 style="margin-top:14px">2. Amount निवडा</h4>
-        <div class="billing-amount-options" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
-          <button type="button" class="billingAmountChoice" data-amount="500">₹500</button>
-          <button type="button" class="billingAmountChoice" data-amount="1000">₹1,000</button>
-          <button type="button" class="billingAmountChoice" data-amount="2000">₹2,000</button>
-          <button type="button" class="billingAmountChoice" data-amount="5000">₹5,000</button>
-        </div>
-        <label for="billingMetaAmount">Custom Amount (₹)</label>
-        <input id="billingMetaAmount" type="number" min="1" step="1" placeholder="Amount निवडा / भरा">
-        <button type="button" id="openMetaBillingButton">CONTINUE TO META UPI PAYMENT</button>
-        <div id="billingPaymentStatus" class="notice" style="margin-top:10px">
-          Meta च्या अधिकृत Billing पेजवर निवडलेल्या WABA/account मध्ये UPI पर्यायातून QR तयार होईल. QR आणि payment Meta पेजवरच दिसतील. Dashboard मधून Meta ला थेट पैसे पाठवले जात नाहीत.
-        </div>
-        <h4 style="margin-top:16px">Recharge History (Manual Record)</h4>
-        <label for="billingRechargeAmount">Amount Added (₹)</label>
-        <input id="billingRechargeAmount" type="number" min="1" step="0.01" placeholder="उदा. 1000">
-        <label for="billingRechargeNote">Note / Transaction Reference (Optional)</label>
-        <input id="billingRechargeNote" type="text" maxlength="120" placeholder="उदा. UPI transaction reference">
-        <button type="button" id="saveBillingRechargeButton">Save Recharge Entry</button>
-        <div id="billingRechargeStatus" class="status">No recharge entry added yet.</div>
-        <div id="billingRechargeHistory" class="small"></div>
       </div>
  
  
@@ -4180,62 +4156,20 @@ async function initializeDashboard() {
 }
  
  
-// Billing UI: uses the selected project's existing Worker /phone-numbers endpoint.
-// Meta payments are completed on Meta's own billing page; this local history is a manual record.
-function billingStorageKey(project = currentProject) {
-  return "ak_billing_recharge_history_" + project;
-}
-let billingNumbersCache = [];
-let billingSelectedNumber = null;
-function renderBillingAccountNumbers(numbers) {
-  const host = $("billingAccountNumbers");
-  if (!host) return;
-  billingNumbersCache = Array.isArray(numbers) ? numbers : [];
-  if (!billingNumbersCache.length) {
-    host.textContent = "या Project साठी नंबर उपलब्ध नाहीत.";
-    return;
-  }
-  host.innerHTML = billingNumbersCache.map((n, i) => {
-    const phone = n.displayPhoneNumber || n.phoneNumberId || n.id || "WhatsApp number";
-    const label = n.verifiedName || "WhatsApp Account";
-    const selected = billingSelectedNumber && String(billingSelectedNumber.phoneNumberId || billingSelectedNumber.id) === String(n.phoneNumberId || n.id);
-    return `<button type="button" class="billing-number-choice" data-billing-index="${i}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid ${selected ? '#16803c' : '#cbd5e1'};border-radius:8px;background:${selected ? '#ecfdf5' : 'transparent'};color:inherit"><b>${escapeHTML(label)}</b><br>${escapeHTML(phone)}<br><span class="small">WABA ID: ${escapeHTML(n.wabaId || 'Unavailable')}</span></button>`;
-  }).join("");
-  host.querySelectorAll("[data-billing-index]").forEach(button => button.addEventListener("click", () => {
-    const n = billingNumbersCache[Number(button.dataset.billingIndex)];
-    billingSelectedNumber = n || null;
-    const selected = $("billingSelectedAccount");
-    if (selected && n) selected.textContent = "निवडलेला नंबर: " + (n.displayPhoneNumber || n.phoneNumberId || n.id) + " | WABA ID: " + (n.wabaId || "Unavailable");
-    renderBillingAccountNumbers(billingNumbersCache);
-  }));
-}
-function renderBillingHistory() {
-  const host = $("billingRechargeHistory");
-  if (!host) return;
-  let rows = [];
-  try { rows = JSON.parse(localStorage.getItem(billingStorageKey()) || "[]"); } catch (_) {}
-  host.innerHTML = rows.length
-    ? rows.slice().reverse().map(row =>
-        `<div class="number-row"><b>₹${Number(row.amount).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2})}</b> — ${escapeHTML(row.date)}<br><span class="small">${escapeHTML(row.note || "No reference added")}</span></div>`
-      ).join("")
-    : "No recharge entries saved for this project.";
-}
+// Billing display is read-only: payment/recharge controls have been removed.
 async function refreshBillingProjectInfo() {
   const projectLabel = $("billingProjectName");
   const details = $("billingNumberDetails");
   if (!projectLabel || !details) return;
   projectLabel.textContent = "Project: " + currentProject;
   details.textContent = "Loading WhatsApp number, Quality and messaging limit...";
-  renderBillingHistory();
   try {
     const result = await apiRequest("/phone-numbers", {}, currentProject);
     const numbers = result.data || result.phoneNumbers || [];
     if (!numbers.length) {
       details.textContent = "या Project साठी WhatsApp नंबर सापडला नाही. Project Worker URL आणि WABA settings तपासा.";
-      renderBillingAccountNumbers([]);
       return;
     }
-    renderBillingAccountNumbers(numbers);
     details.innerHTML = numbers.map(number => {
       const quality = String(number.qualityRating || "UNKNOWN").toUpperCase();
       const color = quality === "GREEN" ? "#16803c" : quality === "YELLOW" ? "#a66a00" : quality === "RED" ? "#c62828" : "#666";
@@ -4261,46 +4195,6 @@ async function refreshBillingProjectInfo() {
     details.textContent = "Quality load झाले नाही: " + (error.message || "Worker connection error");
   }
 }
-document.querySelectorAll(".billingAmountChoice").forEach(button => button.addEventListener("click", () => {
-  const amountInput = $("billingMetaAmount");
-  if (amountInput) amountInput.value = button.dataset.amount || "";
-  document.querySelectorAll(".billingAmountChoice").forEach(b => b.setAttribute("aria-pressed", b === button ? "true" : "false"));
-}));
-$("openMetaBillingButton")?.addEventListener("click", () => {
-  const status = $("billingPaymentStatus");
-  const amount = Number($("billingMetaAmount")?.value || 0);
-  if (!billingSelectedNumber) {
-    if (status) status.textContent = "कृपया आधी WhatsApp नंबर निवडा.";
-    return;
-  }
-  if (!Number.isFinite(amount) || amount <= 0) {
-    if (status) status.textContent = "कृपया योग्य Amount निवडा किंवा Custom Amount भरा.";
-    return;
-  }
-  const waba = billingSelectedNumber.wabaId || "";
-  if (status) status.textContent = "निवड: " + (billingSelectedNumber.displayPhoneNumber || billingSelectedNumber.phoneNumberId || billingSelectedNumber.id) + " | Amount: ₹" + amount.toLocaleString("en-IN") + ". Meta Billing उघडत आहे. Meta पेजवर योग्य Business/WABA निवडा, Amount भरा आणि Meta ने दाखवलेला UPI QR scan करा. Dashboard हा Amount Meta मध्ये auto-fill करू शकत नाही.";
-  window.open("https://business.facebook.com/billing_hub/", "_blank", "noopener,noreferrer");
-});
-$("saveBillingRechargeButton")?.addEventListener("click", () => {
-  const amount = Number($("billingRechargeAmount")?.value || 0);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    setStatus("billingRechargeStatus", "कृपया योग्य Amount भरा.");
-    return;
-  }
-  let rows = [];
-  try { rows = JSON.parse(localStorage.getItem(billingStorageKey()) || "[]"); } catch (_) {}
-  rows.push({
-    amount,
-    note: $("billingRechargeNote")?.value.trim() || "",
-    date: new Date().toLocaleString("en-IN")
-  });
-  localStorage.setItem(billingStorageKey(), JSON.stringify(rows));
-  $("billingRechargeAmount").value = "";
-  $("billingRechargeNote").value = "";
-  setStatus("billingRechargeStatus", "Recharge entry saved for " + currentProject + ".");
-  renderBillingHistory();
-});
- 
 $("projectSelect")?.addEventListener("change", () => { refreshBillingProjectInfo(); });
 $("projectSettingsSelect")?.addEventListener("change", () => { const prior = currentProject; currentProject = $("projectSettingsSelect").value; refreshBillingProjectInfo().finally(() => { currentProject = prior; }); });
  
