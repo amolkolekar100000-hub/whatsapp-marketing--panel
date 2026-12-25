@@ -1875,7 +1875,8 @@ function getProjectWorkerUrl(project) {
  
       "https://ak-properties-new-launch-3.amolkolekar100000.workers.dev",
  
-    "4th New Launch": "",
+    "4th New Launch":
+      "https://ak-properties-new-launch-4.amolkolekar100000.workers.dev",
  
     "5th New Launch": "",
  
@@ -4055,38 +4056,96 @@ $("clearLocalSettingsButton")?.addEventListener("click", () => {
 });
  
 /* =====================================
- 
    PROJECT SWITCHING
- 
 ===================================== */
+let projectSwitchGeneration = 0;
  
 $("projectSelect")?.addEventListener("change", async () => {
+  const selectedProject = $("projectSelect").value;
+  currentProject = selectedProject;
+  const generation = ++projectSwitchGeneration;
  
-  currentProject = $("projectSelect").value;
+  // Keep the API Settings selector in sync with the header selector.
+  if ($("projectSettingsSelect")) $("projectSettingsSelect").value = selectedProject;
+  if ($("projectWorkerUrl")) {
+    $("projectWorkerUrl").value =
+      localStorage.getItem("ak_project_worker_" + selectedProject) ||
+      getProjectWorkerUrl(selectedProject) ||
+      "";
+  }
  
+  // Clear project-specific in-memory data so the previous project's data
+  // cannot remain visible while the newly selected Worker is loading.
   selectedChatNumber = "";
-  liveChatRows = []; liveChatFullyLoaded = false;
-  incoming2Rows = []; incoming2FullyLoaded = false;
-  updateProjectScopeLabels();
+  phoneNumbers = [];
+  templates = [];
+  campaignTemplates = [];
+  messages = [];
+  liveChatRows = [];
+  liveChatFullyLoaded = false;
+  incoming2Rows = [];
+  incoming2FullyLoaded = false;
+  unreadChats = {};
  
-  setStatus(
+  $("total").textContent = "0";
+  $("incomingCount").textContent = "0";
+  $("outgoingCount").textContent = "0";
+  $("contactCount").textContent = "0";
+  $("unreadCount").textContent = "0";
+  $("numberList").textContent = "Loading selected project's WhatsApp number...";
+  $("billingProjectName").textContent = "Project: " + selectedProject;
+  $("billingNumberDetails").textContent = "Loading WhatsApp number, Quality and messaging limit...";
+  $("dailyReports").textContent = "Loading selected project's reports...";
+  $("chartTotalMessages").textContent = "Checking...";
+  $("chartLoadedMessages").textContent = "0";
+  $("chartLoadProgress").textContent = "Loading selected project's message history...";
+  $("chartHistoryStatus").textContent = "Waiting for selected project's message history...";
+  $("historyTable").innerHTML = '<tr><td colspan="5">Loading selected project history...</td></tr>';
+  $("chatList").innerHTML = '<div class="chat-contact">Loading selected project chats...</div>';
+  $("incoming2List").innerHTML = '<div class="small" style="padding:12px">Loading selected project incoming messages...</div>';
+  $("templateTable").innerHTML = '<tr><td colspan="4">Loading selected project templates...</td></tr>';
+  $("campaignLiveRows").innerHTML = '<tr><td colspan="4">Loading selected project campaign activity...</td></tr>';
  
-    "connectionStatus",
+  updateProjectScopeLabels(selectedProject);
+  setStatus("connectionStatus", "Connecting to " + selectedProject + "...");
+  setStatus("dashStatus", "Loading " + selectedProject + " dashboard...");
+  setStatus("campaignStatus", "Loading " + selectedProject + " campaign settings...");
  
-    "Connecting to " + currentProject + "..."
+  try {
+    // Validate the newly selected Worker first. Every subsequent API call
+    // uses currentProject and therefore the matching project Worker URL.
+    await checkConnection();
+    if (generation !== projectSwitchGeneration) return;
  
-  );
+    const tasks = [
+      loadPhoneNumbers(),
+      loadTemplates(),
+      refreshDashboard(),
+      loadMessages(),
+      refreshBillingProjectInfo(),
+      refreshBackgroundCampaign()
+    ];
  
-  await checkConnection().catch(() => {});
+    const activePage = document.querySelector(".view.active")?.id;
+    if (activePage === "inbox") tasks.push(loadChats(true));
+    if (activePage === "incoming2") tasks.push(loadIncoming2(true));
+    if (activePage === "reports") tasks.push(refreshReports());
+    if (activePage === "incominghistory") tasks.push(loadIncomingHistory());
  
-  await refreshDashboard();
+    await Promise.allSettled(tasks);
+    if (generation !== projectSwitchGeneration) return;
  
-  await loadCampaignData();
- 
+    setStatus("dashStatus", `${selectedProject} dashboard loaded: ${new Date().toLocaleString()}`);
+    showToast(selectedProject + " Dashboard loaded.");
+  } catch (error) {
+    if (generation !== projectSwitchGeneration) return;
+    setStatus("connectionStatus", "API Error: " + error.message);
+    setStatus("dashStatus", selectedProject + " load failed: " + error.message);
+    showToast(selectedProject + " Worker connection failed: " + error.message);
+  }
 });
  
 /* =====================================
- 
    UTILITY
  
 ===================================== */
